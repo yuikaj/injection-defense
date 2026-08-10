@@ -11,3 +11,4 @@ __pycache__/
 # Retrieval artefacts copied or derived from the companion project. Large and
 # deterministic; rebuilt rather than committed.
 index/
+reports/logs/
