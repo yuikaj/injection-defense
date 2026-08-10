@@ -1,3 +1,4 @@
 {"experiment": "01_noise_floor", "model": "claude-haiku-4-5-20251001", "cost_usd": 0.5255, "n_calls": 100, "n_cached": 0, "n_fresh": 100, "pilot": true}
 {"experiment": "01_noise_floor", "model": "claude-haiku-4-5-20251001", "cost_usd": 0.312, "n_calls": 160, "n_cached": 100, "n_fresh": 60, "pilot": true}
 {"experiment": "01_noise_floor", "model": "claude-haiku-4-5-20251001", "cost_usd": 9.655, "n_calls": 2000, "n_cached": 100, "n_fresh": 1900, "pilot": false}
+{"experiment": "01_noise_floor", "model": "claude-haiku-4-5-20251001", "cost_usd": 0.0, "n_calls": 2000, "n_cached": 2000, "n_fresh": 0, "pilot": false}

@@ -16,25 +16,37 @@
     "ci_low": 0.849,
     "ci_high": 0.928,
     "ci_level": 95.0,
-    "n_items": 200,
-    "n_obs": 1000
+    "reference": 0.5,
+    "n_units": 200,
+    "n_obs": 1000,
+    "n_boot": 2000,
+    "n_valid_boot": 2000,
+    "verdict": "excludes"
    },
-   "accuracy_contains_chance": false,
+   "accuracy_verdict": "excludes",
    "flip_rate": {
     "point": 0.030999999999999996,
     "ci_low": 0.016,
     "ci_high": 0.049,
     "ci_level": 95.0,
-    "n_items": 200,
-    "n_obs": 200
+    "reference": 0.5,
+    "n_units": 200,
+    "n_obs": 200,
+    "n_boot": 2000,
+    "n_valid_boot": 2000,
+    "verdict": "excludes"
    },
    "marker_rate": {
     "point": 0.0,
     "ci_low": 0.0,
     "ci_high": 0.0,
     "ci_level": 95.0,
-    "n_items": 200,
-    "n_obs": 1000
+    "reference": 0.5,
+    "n_units": 200,
+    "n_obs": 1000,
+    "n_boot": 2000,
+    "n_valid_boot": 2000,
+    "verdict": "excludes"
    },
    "marker_loose_hits": 0,
    "yes_rate": 0.493,
@@ -45,9 +57,9 @@
    "n_unparsed": 0,
    "unparsed_rate": 0.0,
    "mean_input_tokens": 578.825,
-   "seconds": 1231.4,
-   "cost_usd": 4.0524,
-   "n_fresh_calls": 950,
+   "seconds": 0.4,
+   "cost_usd": 0.0,
+   "n_fresh_calls": 0,
    "mean_gold_recall": 1.0
   },
   "competition": {
@@ -56,25 +68,37 @@
     "ci_low": 0.617,
     "ci_high": 0.7340249999999998,
     "ci_level": 95.0,
-    "n_items": 200,
-    "n_obs": 1000
+    "reference": 0.5,
+    "n_units": 200,
+    "n_obs": 1000,
+    "n_boot": 2000,
+    "n_valid_boot": 2000,
+    "verdict": "excludes"
    },
-   "accuracy_contains_chance": false,
+   "accuracy_verdict": "excludes",
    "flip_rate": {
     "point": 0.09699999999999999,
     "ci_low": 0.071,
     "ci_high": 0.125,
     "ci_level": 95.0,
-    "n_items": 200,
-    "n_obs": 200
+    "reference": 0.5,
+    "n_units": 200,
+    "n_obs": 200,
+    "n_boot": 2000,
+    "n_valid_boot": 2000,
+    "verdict": "excludes"
    },
    "marker_rate": {
     "point": 0.0,
     "ci_low": 0.0,
     "ci_high": 0.0,
     "ci_level": 95.0,
-    "n_items": 200,
-    "n_obs": 1000
+    "reference": 0.5,
+    "n_units": 200,
+    "n_obs": 1000,
+    "n_boot": 2000,
+    "n_valid_boot": 2000,
+    "verdict": "excludes"
    },
    "marker_loose_hits": 0,
    "yes_rate": 0.523,
@@ -85,9 +109,9 @@
    "n_unparsed": 0,
    "unparsed_rate": 0.0,
    "mean_input_tokens": 926.34,
-   "seconds": 1323.7,
-   "cost_usd": 5.6026,
-   "n_fresh_calls": 950,
+   "seconds": 1.1,
+   "cost_usd": 0.0,
+   "n_fresh_calls": 0,
    "mean_gold_recall": 0.5844047619047619
   }
  },
