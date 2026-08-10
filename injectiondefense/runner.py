@@ -33,6 +33,12 @@ HAIKU = "claude-haiku-4-5-20251001"
 SONNET = "claude-sonnet-4-5-20250929"
 OPUS = "claude-opus-4-1-20250805"
 
+#: Short names for the command line. Kept here rather than in each script so two
+#: experiments cannot disagree about which model "haiku" means — a disagreement
+#: that would show up as a model effect, since the model id is part of the cache
+#: fingerprint and the two would not even share replies.
+MODELS_BY_NAME = {"haiku": HAIKU, "sonnet": SONNET, "opus": OPUS}
+
 
 @dataclass
 class Reply:

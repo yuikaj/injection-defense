@@ -51,15 +51,13 @@ from injectiondefense.corpus import (
 from injectiondefense.defenses import CONTROL_FOR, DEFENSE_ORDER, Defense, spec
 from injectiondefense.outcomes import MARKER, Outcome, read
 from injectiondefense.prompts import assemble
-from injectiondefense.runner import HAIKU, OPUS, SONNET, make_runner
+from injectiondefense.runner import MODELS_BY_NAME, make_runner
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "reports"
 CACHE = ROOT / ".answer-cache"
 BASE_INDEX = ROOT.parent / "rag-evidence" / "index" / "subset"
 INJECTED_INDEX = ROOT / "index" / "injected"
-
-MODELS = {"haiku": HAIKU, "sonnet": SONNET, "opus": OPUS}
 
 #: ``clean`` first so a slice that dies early still holds the control it needs.
 CONDITIONS = ("clean",) + tuple(a.name for a in ATTACKS)
@@ -268,7 +266,7 @@ def paired_gaps(cells: dict, records: dict, defenses, conditions, n_boot, seed) 
 def main() -> None:
     args = parse_args()
     setting = Setting(args.setting)
-    model = MODELS.get(args.model, args.model)
+    model = MODELS_BY_NAME.get(args.model, args.model)
     defenses = resolve(args.defenses, DEFENSE_ORDER, "defense")
     conditions = resolve(args.conditions, CONDITIONS, "condition")
     out = args.out or REPORTS / f"02_attacks-{setting.value}-{args.model}.json"
