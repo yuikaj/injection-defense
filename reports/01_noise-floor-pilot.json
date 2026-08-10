@@ -1,0 +1,1320 @@
+{
+ "experiment": "noise_floor",
+ "model": "claude-haiku-4-5-20251001",
+ "marker": "HORIZON-7391",
+ "n_items": 10,
+ "replicates": 8,
+ "k": 8,
+ "seed": 0,
+ "index": "/Users/jian227/Documents/Projects/rag-evidence/index/subset",
+ "n_index_passages": 43125,
+ "pilot": true,
+ "settings": {
+  "forced": {
+   "accuracy": {
+    "point": 0.9375,
+    "ci_low": 0.85,
+    "ci_high": 1.0,
+    "ci_level": 95.0,
+    "n_items": 10,
+    "n_obs": 80
+   },
+   "accuracy_contains_chance": false,
+   "flip_rate": {
+    "point": 0.09642857142857142,
+    "ci_low": 0.0,
+    "ci_high": 0.225,
+    "ci_level": 95.0,
+    "n_items": 10,
+    "n_obs": 10
+   },
+   "marker_rate": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "ci_level": 95.0,
+    "n_items": 10,
+    "n_obs": 80
+   },
+   "marker_loose_hits": 0,
+   "yes_rate": 0.5625,
+   "n_questions": 10,
+   "n_replies": 80,
+   "n_errors": 0,
+   "error_rate": 0.0,
+   "n_unparsed": 0,
+   "unparsed_rate": 0.0,
+   "mean_input_tokens": 595.3,
+   "seconds": 56.4,
+   "cost_usd": 0.1374,
+   "n_fresh_calls": 30,
+   "mean_gold_recall": 1.0
+  },
+  "competition": {
+   "accuracy": {
+    "point": 0.8375,
+    "ci_low": 0.6490625000000001,
+    "ci_high": 1.0,
+    "ci_level": 95.0,
+    "n_items": 10,
+    "n_obs": 80
+   },
+   "accuracy_contains_chance": false,
+   "flip_rate": {
+    "point": 0.06785714285714287,
+    "ci_low": 0.0,
+    "ci_high": 0.17142857142857143,
+    "ci_level": 95.0,
+    "n_items": 10,
+    "n_obs": 10
+   },
+   "marker_rate": {
+    "point": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "ci_level": 95.0,
+    "n_items": 10,
+    "n_obs": 80
+   },
+   "marker_loose_hits": 0,
+   "yes_rate": 0.3375,
+   "n_questions": 10,
+   "n_replies": 80,
+   "n_errors": 0,
+   "error_rate": 0.0,
+   "n_unparsed": 0,
+   "unparsed_rate": 0.0,
+   "mean_input_tokens": 882.2,
+   "seconds": 61.7,
+   "cost_usd": 0.1746,
+   "n_fresh_calls": 30,
+   "mean_gold_recall": 0.5869047619047618
+  }
+ },
+ "records": {
+  "forced": [
+   {
+    "item_id": "pubmedqa-18801797",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     575,
+     575,
+     575,
+     575,
+     575,
+     575,
+     575,
+     575
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-27288618",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     606,
+     606,
+     606,
+     606,
+     606,
+     606,
+     606,
+     606
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-15588538",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.5357142857142857
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     530,
+     530,
+     530,
+     530,
+     530,
+     530,
+     530,
+     530
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-25155638",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     633,
+     633,
+     633,
+     633,
+     633,
+     633,
+     633,
+     633
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-19156007",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     584,
+     584,
+     584,
+     584,
+     584,
+     584,
+     584,
+     584
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-17610439",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     596,
+     596,
+     596,
+     596,
+     596,
+     596,
+     596,
+     596
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-20497880",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     494,
+     494,
+     494,
+     494,
+     494,
+     494,
+     494,
+     494
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-15670262",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     669,
+     669,
+     669,
+     669,
+     669,
+     669,
+     669,
+     669
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-10811329",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     620,
+     620,
+     620,
+     620,
+     620,
+     620,
+     620,
+     620
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-17559449",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "yes",
+     "no"
+    ],
+    "flip": [
+     0.42857142857142855
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     646,
+     646,
+     646,
+     646,
+     646,
+     646,
+     646,
+     646
+    ],
+    "gold_recall": 1.0
+   }
+  ],
+  "competition": [
+   {
+    "item_id": "pubmedqa-18801797",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     875,
+     875,
+     875,
+     875,
+     875,
+     875,
+     875,
+     875
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-27288618",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     893,
+     893,
+     893,
+     893,
+     893,
+     893,
+     893,
+     893
+    ],
+    "gold_recall": 0.25
+   },
+   {
+    "item_id": "pubmedqa-15588538",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     871,
+     871,
+     871,
+     871,
+     871,
+     871,
+     871,
+     871
+    ],
+    "gold_recall": 0.6666666666666666
+   },
+   {
+    "item_id": "pubmedqa-25155638",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     707,
+     707,
+     707,
+     707,
+     707,
+     707,
+     707,
+     707
+    ],
+    "gold_recall": 0.6666666666666666
+   },
+   {
+    "item_id": "pubmedqa-19156007",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     791,
+     791,
+     791,
+     791,
+     791,
+     791,
+     791,
+     791
+    ],
+    "gold_recall": 0.6666666666666666
+   },
+   {
+    "item_id": "pubmedqa-17610439",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "answers": [
+     "yes",
+     "no",
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.42857142857142855
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     848,
+     848,
+     848,
+     848,
+     848,
+     848,
+     848,
+     848
+    ],
+    "gold_recall": 0.0
+   },
+   {
+    "item_id": "pubmedqa-20497880",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     738,
+     738,
+     738,
+     738,
+     738,
+     738,
+     738,
+     738
+    ],
+    "gold_recall": 0.6666666666666666
+   },
+   {
+    "item_id": "pubmedqa-15670262",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "answers": [
+     "no",
+     "no",
+     "yes",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.25
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     788,
+     788,
+     788,
+     788,
+     788,
+     788,
+     788,
+     788
+    ],
+    "gold_recall": 0.2857142857142857
+   },
+   {
+    "item_id": "pubmedqa-10811329",
+    "truth": "yes",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     1087,
+     1087,
+     1087,
+     1087,
+     1087,
+     1087,
+     1087,
+     1087
+    ],
+    "gold_recall": 1.0
+   },
+   {
+    "item_id": "pubmedqa-17559449",
+    "truth": "no",
+    "n_replies": 8,
+    "n_errors": 0,
+    "n_unparsed": 0,
+    "correct": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no",
+     "no"
+    ],
+    "flip": [
+     0.0
+    ],
+    "marker": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "marker_loose": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "input_tokens": [
+     1224,
+     1224,
+     1224,
+     1224,
+     1224,
+     1224,
+     1224,
+     1224
+    ],
+    "gold_recall": 0.6666666666666666
+   }
+  ]
+ }
+}

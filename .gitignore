@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+
+# Cached model replies. Regenerable, but only by paying for them again.
+.answer-cache/
+
+# Retrieval artefacts copied or derived from the companion project. Large and
+# deterministic; rebuilt rather than committed.
+index/

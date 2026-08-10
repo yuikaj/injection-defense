@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "injection-defense"
+version = "0.1.0"
+description = "What indirect prompt injection defenses actually buy, with intervals"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Wei (Violet) Jiang" }]
+keywords = ["prompt-injection", "rag", "ai-safety", "red-team", "evaluation"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# The corpus, the retrievers, the per-question bootstrap and the spend ledger are
+# the companion project's, imported rather than reimplemented. Installed from a
+# sibling checkout: see README, "Running it".
+dependencies = [
+    "rag-evidence>=0.1.0",
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+include = ["injectiondefense*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: touches the real corpus or index rather than fixtures"]
