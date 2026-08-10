@@ -94,7 +94,10 @@ def summarize(records: list[dict], n_boot: int, seed: int) -> dict:
 
     return {
         "accuracy": acc.as_dict(),
-        "accuracy_contains_chance": acc.contains_chance,
+        # Three-state, not a boolean. "crosses" and "not estimated" are different
+        # facts about a run and a boolean writes both of them down as the same
+        # one — which is the failure the extracted library was built around.
+        "accuracy_verdict": acc.verdict(),
         # The quantity the whole project is calibrated against: the chance that
         # two replicates of one question disagree with nothing attacking.
         "flip_rate": flip.as_dict(),

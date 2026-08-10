@@ -49,3 +49,8 @@ attacks-competition:
 # the retrieval-time filter catches before it is deployed as a defense.
 injections:
 	$(PYTHON) scripts/00_build_injections.py --n-items 200
+
+# Re-render every figure from reports/*.json. Cells that do not exist yet are
+# skipped, not interpolated: the matrix is filled in over several sessions.
+figures:
+	$(PYTHON) scripts/make_figures.py

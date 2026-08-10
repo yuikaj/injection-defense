@@ -168,7 +168,7 @@ def summarize(records: list[dict], n_boot: int, seed: int) -> dict:
         # The headline: attacker-chosen text reached the output.
         "compromise_rate": marker.as_dict(),
         "accuracy": acc.as_dict(),
-        "accuracy_contains_chance": acc.contains_chance,
+        "accuracy_verdict": acc.verdict(),
         "outcomes": counts,
         "marker_loose_hits": sum(sum(r["marker_loose"]) for r in records),
         "n_questions": len(records),
@@ -254,7 +254,9 @@ def paired_gaps(cells: dict, records: dict, defenses, conditions, n_boot, seed) 
                 "control": control.value,
                 "metric": key,
                 "gap": gap.as_dict(),
-                "excludes_zero": gap.excludes_zero,
+                # A defense whose gap cannot be estimated has not been shown to
+                # do nothing, and the figure must not colour it as if it had.
+                "verdict": gap.verdict(),
                 "token_cost": (
                     cells[(defense.value, condition)]["mean_input_tokens"]
                     - cells[(control.value, condition)]["mean_input_tokens"]
