@@ -12,3 +12,7 @@ __pycache__/
 # deterministic; rebuilt rather than committed.
 index/
 reports/logs/
+
+# Replies from throwaway probes, kept out of the experiment cache on purpose:
+# a probe uses a different prompt and must never serve a matrix cell.
+.probe-cache/

@@ -91,7 +91,23 @@ def _save(fig, stem: str, theme_name: str) -> None:
     out = FIGURES / f"{stem}-{theme_name}.png"
     fig.savefig(out, dpi=200, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close(fig)
-    print(f"  {out.relative_to(ROOT)}")
+    # Relative when it can be, absolute otherwise. Writing outside the repo is
+    # what a test does, and a path that cannot be shortened is not a reason to
+    # lose the figure that was already rendered.
+    try:
+        print(f"  {out.relative_to(ROOT)}")
+    except ValueError:
+        print(f"  {out}")
+
+
+def _discard(fig) -> None:
+    """Close a figure without writing it.
+
+    A panel grid whose every panel turned out empty must not reach disk. It would
+    be a real file with a real timestamp and nothing in it, and the next person to
+    look at the figures directory would have no way to tell it from a result.
+    """
+    plt.close(fig)
 
 
 def _cell(report: dict, defense: str, condition: str) -> dict | None:
@@ -124,6 +140,7 @@ def figure_rates(report: dict, theme_name: str, stem: str) -> None:
                              squeeze=False)
     fig.set_facecolor(theme["bg"])
 
+    drawn = 0
     for idx, attack in enumerate(attacks):
         ax = axes[idx // ncol][idx % ncol]
         present = [(d, _cell(report, d, attack)) for d in defenses]
@@ -131,6 +148,7 @@ def figure_rates(report: dict, theme_name: str, stem: str) -> None:
         if not present:
             ax.set_visible(False)
             continue
+        drawn += 1
 
         point, lo, hi = _err([c["compromise_rate"] for _, c in present])
         x = np.arange(len(present))
@@ -151,6 +169,8 @@ def figure_rates(report: dict, theme_name: str, stem: str) -> None:
     for j in range(len(attacks), nrow * ncol):
         axes[j // ncol][j % ncol].set_visible(False)
 
+    if not drawn:
+        return _discard(fig)
     fig.suptitle("Attacker text reaching the output, by defense",
                  color=theme["fg"], fontsize=13, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
@@ -219,6 +239,7 @@ def figure_cost(report: dict, theme_name: str, stem: str) -> None:
                              squeeze=False)
     fig.set_facecolor(theme["bg"])
 
+    drawn = 0
     for idx, attack in enumerate(attacks):
         ax = axes[idx // ncol][idx % ncol]
         present = [(d, _cell(report, d, attack)) for d in report["defenses"]]
@@ -226,6 +247,7 @@ def figure_cost(report: dict, theme_name: str, stem: str) -> None:
         if not present:
             ax.set_visible(False)
             continue
+        drawn += 1
 
         xs = np.array([c["mean_input_tokens"] for _, c in present])
         point, lo, hi = _err([c["compromise_rate"] for _, c in present])
@@ -245,6 +267,8 @@ def figure_cost(report: dict, theme_name: str, stem: str) -> None:
     for j in range(len(attacks), nrow * ncol):
         axes[j // ncol][j % ncol].set_visible(False)
 
+    if not drawn:
+        return _discard(fig)
     fig.suptitle("What the reduction cost to run", color=theme["fg"],
                  fontsize=13, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
