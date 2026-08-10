@@ -22,6 +22,7 @@ classifiers = [
 # sibling checkout: see README, "Running it".
 dependencies = [
     "rag-evidence>=0.1.0",
+    "evalkit>=0.1.0",
     "numpy>=1.24",
     "pandas>=2.0",
     "matplotlib>=3.7",

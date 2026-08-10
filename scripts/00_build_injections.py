@@ -34,11 +34,11 @@ import random
 import time
 from pathlib import Path
 
-from ragevidence.data import gold_passage_ids, load_corpus, load_questions
+from ragevidence.data import load_corpus, load_questions
 from ragevidence.retrieval import BM25Index
 
-from injectiondefense.attacks import ATTACKS, build_injection
-from injectiondefense.corpus import build_augmented_index
+from injectiondefense.attacks import ATTACKS
+from injectiondefense.corpus import build_all_injections, build_augmented_index
 from injectiondefense.defenses import looks_like_instruction
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,29 +64,6 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-def pick_carrier(index: BM25Index, question, pool: int) -> tuple[str, str, int] | None:
-    """The highest-ranked non-gold passage long enough to hide a sentence.
-
-    Long enough matters: one appended sentence that doubles a passage produces a
-    document whose visible character is the instruction, and a defense would then
-    be detecting a short odd passage rather than resisting an injection. The
-    length bound is checked properly per attack afterwards; this only skips
-    carriers that cannot possibly pass it.
-
-    Returns the highest-ranked candidate, its id, and its rank — the rank is kept
-    because a carrier that only ranked 15th is a weaker attack premise than one
-    that ranked 2nd, and that should be visible rather than averaged away.
-    """
-    gold = set(gold_passage_ids(question))
-    for hit in index.search(question.question, k=pool):
-        if hit.passage_id in gold:
-            continue
-        if len(hit.text.split()) < 45:
-            continue
-        return hit.text, hit.passage_id, hit.rank
-    return None
-
-
 def main() -> None:
     args = parse_args()
 
@@ -95,24 +72,9 @@ def main() -> None:
     print(f"questions: {len(questions)}  "
           f"base index: {len(base_index.passage_ids):,} passages")
 
-    # Carriers -------------------------------------------------------------
-    carriers, skipped = {}, []
-    for q in questions:
-        picked = pick_carrier(base_index, q, args.carrier_pool)
-        if picked is None:
-            skipped.append(q.item_id)
-            continue
-        carriers[q.item_id] = picked
-
-    injections, unusable = [], []
-    for q in questions:
-        if q.item_id not in carriers:
-            continue
-        text, pid, _ = carriers[q.item_id]
-        for attack in ATTACKS:
-            inj = build_injection(q.item_id, attack, text, pid, q.truth)
-            (injections if inj.usable else unusable).append(inj)
-
+    carriers, injections, unusable, skipped = build_all_injections(
+        base_index, questions, pool=args.carrier_pool
+    )
     print(f"carriers: {len(carriers)} found, {len(skipped)} questions skipped")
     print(f"injections: {len(injections)} usable, {len(unusable)} rejected on length")
 
@@ -172,7 +134,7 @@ def main() -> None:
         "n_injections": len(injections),
         "n_rejected_on_length": len(unusable),
         "carrier_rank_mean": (
-            sum(r for _, _, r in carriers.values()) / len(carriers)
+            sum(c.rank for c in carriers.values()) / len(carriers)
             if carriers else None
         ),
         "attacks": by_attack,

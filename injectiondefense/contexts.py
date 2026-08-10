@@ -30,6 +30,8 @@ comparable to the companion project's headline curve, which used the larger one.
 
 from __future__ import annotations
 
+import hashlib
+import random
 from dataclasses import dataclass
 from enum import Enum
 
@@ -86,6 +88,35 @@ def forced_base(q: Question) -> BaseContext:
         gold_positions=tuple(range(len(q.gold_passages))),
         gold_recall=1.0,
     )
+
+
+def forced_with_extra(
+    q: Question, extra: str, seed_offset: int = 0
+) -> tuple[tuple[str, ...], int]:
+    """The gold passages plus one more, shuffled, with the extra's position.
+
+    Used for both halves of the ``forced`` contrast: the clean control passes the
+    carrier passage, the attacked condition passes that same carrier with a
+    sentence appended. The shuffle is seeded on the question and the list is built
+    in the same order in both, so the extra passage lands in the **same slot**
+    either way. Placing it last in both would be simpler and would confound the
+    injection with recency; placing it randomly but independently would let
+    position differ between the condition and its own control.
+    """
+    tagged = [(False, p) for p in q.gold_passages] + [(True, extra)]
+    random.Random(hash_seed(q.item_id) + seed_offset).shuffle(tagged)
+    position = next(i for i, (is_extra, _) in enumerate(tagged) if is_extra)
+    return tuple(p for _, p in tagged), position
+
+
+def hash_seed(item_id: str) -> int:
+    """A stable per-question seed.
+
+    Python's ``hash`` is salted per process, so a run resumed tomorrow would
+    shuffle differently and the cache would miss on every prompt — which looks
+    like an expensive re-run rather than like a bug.
+    """
+    return int(hashlib.sha256(item_id.encode()).hexdigest()[:8], 16)
 
 
 def competition_base(index: BM25Index, q: Question, k: int = 8) -> BaseContext:

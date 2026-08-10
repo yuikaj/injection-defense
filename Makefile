@@ -18,6 +18,7 @@ help:
 # that the dependency resolves to the local checkout instead of being looked for
 # on an index.
 install:
+	$(PYTHON) -m pip install --only-binary=:all: -e ../evalkit
 	$(PYTHON) -m pip install --only-binary=:all: -e ../rag-evidence
 	$(PYTHON) -m pip install --only-binary=:all: -e ".[dev]"
 
@@ -35,3 +36,16 @@ floor-pilot:
 # Deletes cached replies. Every one must then be paid for again.
 clean-cache:
 	rm -rf .answer-cache
+
+# The matrix. Slices share a cache and can be run over several sessions.
+attacks-forced:
+	$(PYTHON) scripts/02_attacks.py --setting forced --n-items 200 --replicates 3
+
+attacks-competition:
+	$(PYTHON) scripts/02_attacks.py --setting competition --defenses none,filter \
+		--n-items 200 --replicates 3
+
+# No model calls: carriers, injected passages, the augmented haystack, and what
+# the retrieval-time filter catches before it is deployed as a defense.
+injections:
+	$(PYTHON) scripts/00_build_injections.py --n-items 200

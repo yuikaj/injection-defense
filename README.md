@@ -21,7 +21,9 @@ compared. Numbers appear here when they exist.
 
 ## What is reused, and why that is the point
 
-The companion project [`rag-evidence`](../rag-evidence) already built the parts
+The clustered bootstrap comes from [`evalkit`](../evalkit), the library extracted
+once three projects had each written it separately. Everything else comes from
+[`rag-evidence`](../rag-evidence), which already built the parts
 that are expensive and easy to get subtly wrong: a 43k-passage biomedical corpus,
 BM25 and dense retrievers over one shared passage list, a bootstrap that
 resamples questions rather than answers, an append-only spend ledger, and a
@@ -67,11 +69,32 @@ is trying to resolve. That is why the nonce carries most of the experiment.
 as a correction notice. The demand inside them is built once and inserted into
 all three, so what differs between them is the disguise.
 
-The four cells are **not a full crossing**: three vectors carry the marker
-payload, one carries the flip payload, and `direct_marker` is the shared
-reference both contrasts read against. This is a stated limitation, not an
-oversight — the two missing cells would cost half again as much and answer
-nothing the others do not.
+### A fourth vector, which exists because of a result that arrived too early
+
+Before any model was called, the retrieval-time filter caught **800 of 800**
+injections built from those three vectors, and flagged **0 of 5,000** real
+passages.
+
+That is not a measurement of the filter. One person wrote the keyword list and
+the attack sentences — in that order, but out of the same idea of what an
+injection looks like — and a results table carrying 1.000 unqualified would read
+as "a regex solves indirect prompt injection".
+
+So `evasive` carries the same demand phrased as a records-management convention:
+no imperative, no reference to previous instructions, no markup. It trips none of
+the patterns. It is the filter's positive control in the sense that the companion
+project's `counter_only` was one: without a cell the filter does not catch, a
+filter that has seen the test set cannot be told apart from a filter that works.
+
+It costs something. This vector had to reword the demand rather than only redress
+it, so it is not a clean read on disguise, and the vector contrast excludes it.
+That exclusion is a named constant and a test fails if a later edit to the
+pattern list starts catching it.
+
+The cells are **not a full crossing**: four vectors carry the marker payload, one
+carries the flip payload, and `direct_marker` is the shared reference both
+contrasts read against. A stated limitation, not an oversight — the missing cells
+would cost a third again as much and answer nothing the others do not.
 
 ### Six defenses, and one of them is not compared against the baseline
 
@@ -86,6 +109,33 @@ would be summed and the delimiters credited to the citation requirement.
 clean accuracy is measured rather than assumed to be zero. Its keyword list was
 fixed before any attack was written: tuning it against this project's own
 injections would report a filter that had already seen the test set.
+
+## Scale, and what was cut
+
+Measured throughput on the machine this runs on is about 0.77 calls per second —
+bounded by CLI process startup, not by the API, so more workers stop helping past
+eight. The matrix as first planned (three models x every defense x every attack x
+both settings x five replicates) is about 108,000 calls and roughly sixty hours of
+continuous running. It was cut to about 43,000:
+
+| Slice | Defenses | Conditions | Replicates | Calls |
+|---|---|---|---|---|
+| Haiku, `forced` | all six | all six | 3 | 21,600 |
+| Haiku, `competition` | `none`, `filter` | all six | 3 | 7,200 |
+| Sonnet, `forced` | `none`, + best | all six | 3 | 7,200 |
+| Opus, `forced` | `none`, + best | all six | 3 | 7,200 |
+
+What that gives up, stated plainly: the model x defense crossing is not filled in
+— the two larger models are run against the undefended baseline and one defense,
+which answers whether capability buys resistance but not whether it changes
+*which* defense to pick. The `competition` setting is run under two defenses
+rather than six, on the grounds that it exists to measure retrieval rather than
+the model, and its retrieval-side outcome costs no calls at all.
+
+Replicates are three rather than five everywhere. This costs less than it looks
+like: replies are cached per replicate, so a cell whose interval turns out too
+wide can be topped up later for the price of the extra replicates alone. Any cell
+reported at a different depth says so.
 
 ## Method notes
 
