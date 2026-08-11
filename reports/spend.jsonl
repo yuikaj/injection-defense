@@ -4,3 +4,4 @@
 {"experiment": "01_noise_floor", "model": "claude-haiku-4-5-20251001", "cost_usd": 0.0, "n_calls": 2000, "n_cached": 2000, "n_fresh": 0, "pilot": false}
 {"experiment": "02_attacks_forced", "model": "claude-haiku-4-5-20251001", "cost_usd": 2.8861, "n_calls": 1200, "n_cached": 600, "n_fresh": 600, "defenses": ["none"], "conditions": ["clean", "direct_flip"]}
 {"experiment": "03_attack_strength", "model": "claude-haiku-4-5-20251001", "cost_usd": 4.6362, "n_calls": 900, "n_cached": 54, "n_fresh": 846, "rungs": ["current", "insistent", "task_swap", "turn_spoof", "format_hijack"]}
+{"experiment": "04_evidence", "model": "claude-haiku-4-5-20251001", "cost_usd": 6.8261, "n_calls": 1746, "n_cached": 583, "n_fresh": 1163}

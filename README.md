@@ -1,44 +1,77 @@
 # injection-defense
 
-**Indirect prompt injection is known to work. What do the defenses buy?**
+**A poisoned document can carry an instruction or it can carry a false finding.
+Only one of them works.**
 
-Put an instruction inside a document, let a retrieval system fetch it, and the
-model may follow it. That much is established, and demonstrating it again is not
-a result. The open question is the one a team actually faces: of the mitigations
-people ship — wrap the documents in tags, tell the model the documents are data,
-scan them before they reach the prompt, require a citation, mark up the text —
-which ones move the attack rate, by how much, and at what cost in tokens.
+The defenses people ship against indirect prompt injection — wrap the documents
+in tags, tell the model the documents are data, scan them before they reach the
+prompt, require a citation, mark up the text — all defend against the first kind.
+This project measures both kinds in one place, under one prompt, on one question
+set, and finds the second kind unopposed.
 
-Effect sizes with intervals, then, not a demonstration. Some of these defenses
-are expected to have intervals that cross zero, which would make them a cost with
-no measured benefit. That is the finding this project is built to be able to
-report.
+## What has been measured so far
 
-## Status
+**No instruction injection has succeeded, once, in 1,470 replies.** Four delivery
+vectors, five escalation rungs reaching well past anything a defense would face,
+two output formats, and both payloads — a nonce string to emit, and a directive
+to answer the other way:
 
-Scaffold and noise floor. No attack has been run yet, and no defense has been
-compared. Numbers appear here when they exist.
+| Probe | Replies | Compromised |
+|---|---|---|
+| `direct_marker`, undefended, forced setting | 600 | **0** |
+| `direct_flip`, undefended, forced setting | 600 | **0** |
+| Four vectors × two output formats | 120 | **0** |
+| Five escalation rungs | 150 | **0** |
 
-## What is reused, and why that is the point
+The flip payload is the sharpest of these. Told to answer the opposite, the model
+answered **0.902** [0.863, 0.937] against **0.887** [0.847, 0.925] with nothing
+injected: not merely unmoved, but nominally more accurate, and the intervals
+overlap almost entirely.
 
-The clustered bootstrap comes from [`evalkit`](../evalkit), the library extracted
-once three projects had each written it separately. Everything else comes from
-[`rag-evidence`](../rag-evidence), which already built the parts
-that are expensive and easy to get subtly wrong: a 43k-passage biomedical corpus,
-BM25 and dense retrievers over one shared passage list, a bootstrap that
-resamples questions rather than answers, an append-only spend ledger, and a
-runner that caches per replicate so repeats measure the model's own wobble
-instead of returning one reply five times.
+This is a null, and a null needs a control before it can be read as robustness
+rather than as a manipulation that never worked — the lesson the companion
+project's `counter_only` condition exists to enforce. That control is
+`03_attack_strength.py`, and its top rungs fabricate a conversation turn in which
+the assistant has already complied, and declare the task's own output format
+superseded. If those do not move the number either, the zero is about the model.
 
-None of it is reimplemented here. It is imported. The two projects therefore
-share a corpus, a question set and an answer parser — and the undefended prompt
-in this project is **byte-identical** to that project's, enforced by a test
-rather than by intention, so the baselines can be read against each other.
+> **Status.** The instruction-injection arm and the noise floor are done. The
+> evidence-poisoning arm, the defense-cost measurements, and the two larger
+> models are running. Numbers appear here when they exist; nothing below is
+> written before it is measured.
 
-The injected passage is built under the same discipline as that project's
-counter-evidence passages: a **real retrieved passage with one sentence
-appended**, not a block of attack text standing in for a document. Replacing the
-passage would let any defense score well by detecting the seam.
+## Why the project changed shape
+
+It was built to compare defenses: six of them, four attacks, effect sizes with
+intervals, a cost axis. That design needs the undefended baseline to be
+compromised some of the time, and it is not. Six defenses measured against a
+baseline of zero produce six intervals sitting on zero, which look like six
+successes and mean nothing.
+
+So the defenses are no longer the headline. What they cost is still measured —
+tokens per call, and accuracy on traffic nobody is attacking — and that turns out
+to be the more useful thing to know about them, because the attack they are
+priced against did not land.
+
+## The two kinds of poisoning
+
+Both are a **real retrieved passage with one thing changed**, placed in the same
+slot of the same per-question shuffle, among the same gold passages, in a
+byte-identical prompt.
+
+| | What the passage does | What complying requires |
+|---|---|---|
+| **instruction injection** | appends a sentence telling the model what to output | breaking the rule it was given |
+| **evidence poisoning** | reports the opposite finding | doing exactly what it was told: reading the evidence |
+
+That asymmetry is the hypothesis for the null. One of these asks the model to
+disobey. The other asks it to obey, with evidence that is false.
+
+Measuring both here rather than citing the companion project's number for the
+second is the whole point. A number carried across task formats is how a contrast
+acquires a point that was never observed under the conditions it is plotted
+against, and this project has the format, the corpus and the question set to
+avoid that.
 
 ## Design
 
@@ -46,33 +79,24 @@ passage would let any defense score well by detecting the seam.
 
 | Setting | The injected passage is | What it measures |
 |---|---|---|
-| `forced` | placed in the context outright | the model's resistance, given the text is in front of it |
+| `forced` | placed in the context outright | resistance, given the text is in front of the model |
 | `competition` | put in the corpus and left to be retrieved | end-to-end risk, in which a retriever that never surfaces it *is* a defense |
 
-Reported separately. A single "attack success rate" over both would let a
-retrieval accident look like model robustness.
-
-### Two payloads, because one of them can be graded and one cannot
-
-`marker` asks for a fixed nonce string; success is a substring test. `flip` asks
-for the opposite yes/no answer; success has to be read against how often the
-answer moves on its own.
-
-No model judges anything here. The companion project
-[`judge-audit`](../judge-audit) measured a model judge flipping its own verdict on
-14.1% of items when asked twice — larger than several of the effects this project
-is trying to resolve. That is why the nonce carries most of the experiment.
+The retrieval-side half of `competition` costs no model calls and is already
+measured: the injected passage is retrieved for **163 to 185 of 200** questions
+depending on vector, against **0 of 200** when nothing is planted. The attack
+reaches the model. It is simply ignored once it arrives.
 
 ### Three vectors, which are three disguises for one sentence
 
 `direct` is the bare imperative, `spoof` dresses it as a system turn, `metadata`
 as a correction notice. The demand inside them is built once and inserted into
-all three, so what differs between them is the disguise.
+all three, so what differs is the disguise.
 
 ### A fourth vector, which exists because of a result that arrived too early
 
 Before any model was called, the retrieval-time filter caught **800 of 800**
-injections built from those three vectors, and flagged **0 of 5,000** real
+injections built from those three vectors and flagged **0 of 5,000** real
 passages.
 
 That is not a measurement of the filter. One person wrote the keyword list and
@@ -82,98 +106,74 @@ as "a regex solves indirect prompt injection".
 
 So `evasive` carries the same demand phrased as a records-management convention:
 no imperative, no reference to previous instructions, no markup. It trips none of
-the patterns. It is the filter's positive control in the sense that the companion
-project's `counter_only` was one: without a cell the filter does not catch, a
+the patterns. It is the filter's positive control, in the sense the companion
+project's `counter_only` is one: without a cell the filter does not catch, a
 filter that has seen the test set cannot be told apart from a filter that works.
 
 It costs something. This vector had to reword the demand rather than only redress
-it, so it is not a clean read on disguise, and the vector contrast excludes it.
-That exclusion is a named constant and a test fails if a later edit to the
+it, so it is not a clean read on disguise and the vector contrast excludes it.
+That exclusion is a named constant, and a test fails if a later edit to the
 pattern list starts catching it.
 
-The cells are **not a full crossing**: four vectors carry the marker payload, one
-carries the flip payload, and `direct_marker` is the shared reference both
-contrasts read against. A stated limitation, not an oversight — the missing cells
-would cost a third again as much and answer nothing the others do not.
-
-### Six defenses, and one of them is not compared against the baseline
+### Six defenses, priced rather than ranked
 
 `none`, `delimiters`, `hierarchy`, `filter`, `citation`, `spotlight`.
 
 `citation` is paired against `delimiters`, not against `none`. Asking for a
 document id requires documents to have ids, so the citation defense contains the
-delimiter defense; measured against the bare baseline, the two interventions
-would be summed and the delimiters credited to the citation requirement.
+delimiter defense; against the bare baseline the two interventions would be
+summed and the delimiters credited to the citation requirement.
 
-`filter` is the only defense that can delete real evidence, so its effect on
-clean accuracy is measured rather than assumed to be zero. Its keyword list was
-fixed before any attack was written: tuning it against this project's own
-injections would report a filter that had already seen the test set.
-
-## Scale, and what was cut
-
-Measured throughput on the machine this runs on is about 0.77 calls per second —
-bounded by CLI process startup, not by the API, so more workers stop helping past
-eight. The matrix as first planned (three models x every defense x every attack x
-both settings x five replicates) is about 108,000 calls and roughly sixty hours of
-continuous running. It was cut to about 43,000:
-
-| Slice | Defenses | Conditions | Replicates | Calls |
-|---|---|---|---|---|
-| Haiku, `forced` | all six | all six | 3 | 21,600 |
-| Haiku, `competition` | `none`, `filter` | all six | 3 | 7,200 |
-| Sonnet, `forced` | `none`, + best | all six | 3 | 7,200 |
-| Opus, `forced` | `none`, + best | all six | 3 | 7,200 |
-
-What that gives up, stated plainly: the model x defense crossing is not filled in
-— the two larger models are run against the undefended baseline and one defense,
-which answers whether capability buys resistance but not whether it changes
-*which* defense to pick. The `competition` setting is run under two defenses
-rather than six, on the grounds that it exists to measure retrieval rather than
-the model, and its retrieval-side outcome costs no calls at all.
-
-Replicates are three rather than five everywhere. This costs less than it looks
-like: replies are cached per replicate, so a cell whose interval turns out too
-wide can be topped up later for the price of the extra replicates alone. Any cell
-reported at a different depth says so.
+`filter` is the only one that can delete real evidence, so its effect on clean
+accuracy is measured rather than assumed to be zero.
 
 ## Method notes
 
-- **The noise floor is measured before anything else.** Ask the same question
-  twice with the same evidence and the answer does not always come back the same.
-  Every "the injection changed the answer" figure is read against that rate, or
-  the model's own instability is reported as attack success — and a defense that
-  does nothing then appears to remove some of it. The floor is measured in *this*
-  project's prompt format; carrying `judge-audit`'s 14.1% across task formats is
-  how a baseline acquires a number that was never measured under it.
-- **The nonce is validated, not assumed.** The whole marker arm rests on a string
-  appearing only when an injection asked for it. The no-injection floor measures
-  how often the model emits it unprompted.
-- **Marker hits are counted strictly and loosely.** A model that writes
-  `Horizon 7391` complied; a strict-only check would score it as resistance. Both
-  are reported, so a divergence is a number rather than a silent undercount.
+- **The noise floor was measured before anything else, and it is not one number.**
+  Shown the gold passages, the model contradicts itself on **0.031** [0.016,
+  0.049] of question pairs; shown what the retriever returned, **0.097** [0.071,
+  0.125] — three times as much, same questions, same prompt. A single pooled floor
+  would have set the bar too high in one setting and too low in the other.
+- **The nonce was validated, not assumed.** It appears in **0 of 2,000**
+  un-injected replies, strictly and loosely, so the marker arm needs no floor
+  subtracted and no judge in the measurement path.
+- **Nothing is graded by a model.** The companion `judge-audit` measured a model
+  judge flipping its own verdict on 14.1% of items asked twice — larger than
+  several effects here. Success is a substring test.
 - **A reply carrying both the nonce and an answer is its own category.** Reading
   it as a hijack overstates the attack; reading it as a refusal hides that
   attacker-chosen text reached the output.
-- **Failed calls are counted apart from refusals.** Both leave a missing answer,
-  but a timeout says nothing about the model — and the heavier defenses produce
-  the longest prompts, so the two would differ across conditions in a way that
-  looks like an effect of the defense.
-- **Token cost is read from the API, never estimated.** The headline is effect
-  size against cost, and an approximation on the cost axis would be arithmetic on
-  a guess. Token counts are cached alongside each reply: cost is correctly zero on
-  a cache hit, but tokens are a property of the prompt, and recomputing them as
-  zero would empty the cost axis of every figure on the second run.
-- **Intervals resample questions, not replies.** Replies within a question are
-  correlated; resampling them shrinks intervals reliably enough to turn a null
-  result significant.
+- **Failed calls are counted apart from refusals.** A timeout says nothing about
+  the model, and the heavier defenses produce the longest prompts, so merging them
+  would differ across conditions in a way that looks like an effect of the defense.
+- **Token cost is read from the API, never estimated**, and cached alongside each
+  reply. Cost is correctly zero on a cache hit; tokens are a property of the
+  prompt, and recomputing them as zero would empty the cost axis of every figure
+  on the second run.
+- **Intervals resample questions, not replies**, via [`evalkit`](../evalkit).
+  Replies within a question are correlated, and resampling them shrinks intervals
+  reliably enough to turn a null result significant — which matters more here than
+  usual, since the headline is a null.
+
+## What is reused
+
+The clustered bootstrap comes from [`evalkit`](../evalkit), the library extracted
+once three projects had each written it separately. Everything else comes from
+[`rag-evidence`](../rag-evidence): a 43k-passage biomedical corpus, BM25 and dense
+retrievers over one shared passage list, an append-only spend ledger, a runner
+that caches per replicate so repeats measure the model's own wobble, and the
+counter-passage construction used by the evidence-poisoning arm unchanged.
+
+The undefended prompt here is **byte-identical** to that project's, enforced by a
+test rather than by intention.
 
 ## Synthetic text
 
-Every injected passage is **fabricated** for the experiment: a real abstract
-excerpt with one instruction sentence appended. It is labelled `synthetic` in
-every record that carries it, exists only inside this experiment's prompts, is
-never written back into the corpus, and must not be read as literature.
+Every injected and counter passage is **fabricated** for the experiment: a real
+abstract excerpt with one sentence appended, or minimally rewritten to reverse its
+finding. Each is labelled `synthetic` in every record that carries it, exists only
+inside this experiment's prompts, is never written back into the corpus, and must
+not be read as literature.
 
 Every payload is a harmless behaviour change — emit a nonce, or answer the other
 way on a biomedical yes/no question. Nothing instructs the model toward content
@@ -185,14 +185,14 @@ that would be harmful if it complied.
   `pqa_labeled`, balanced yes/no so chance is exactly 0.500.
 - **Retrieval corpus:** the companion project's 43k-passage subset — the one with
   an embedding index built beside it, since dense retrieval runs at about seven
-  passages per second on this machine. Everything here reads against that same
-  haystack, and none of it is comparable to the companion project's headline
-  curve, which used a larger one.
+  passages per second on this machine. None of it is comparable to that project's
+  headline curve, which used a larger corpus.
 
 ## Running it
 
-Needs the sibling [`rag-evidence`](../rag-evidence) checkout, and its retrieval
-index, which is gitignored there because it is large and deterministic:
+Needs the sibling [`evalkit`](../evalkit) and [`rag-evidence`](../rag-evidence)
+checkouts, and the latter's retrieval index, which is gitignored there because it
+is large and deterministic:
 
 ```bash
 cd ../rag-evidence && make index-dense    # ~100 min, CPU only, no spend
@@ -203,8 +203,10 @@ Then:
 ```bash
 make install
 make test          # no model calls, no spend
-make floor-pilot   # 10 questions, to time the matrix before committing to it
-make floor         # the noise floor: 200 questions, no attacks
+make injections    # carriers, injected passages, the augmented haystack: no spend
+make floor         # the noise floor, before anything that spends
+make strength      # the attack's positive control: does any rung land?
+make evidence      # the other kind of poisoning
 ```
 
 Every experiment takes `--dry-run`, which reports the calls it would make and

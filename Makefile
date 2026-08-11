@@ -54,3 +54,12 @@ injections:
 # skipped, not interpolated: the matrix is filled in over several sessions.
 figures:
 	$(PYTHON) scripts/make_figures.py
+
+# The attack's positive control. If no rung lands, no defense result can be read
+# as a defense working.
+strength:
+	$(PYTHON) scripts/03_attack_strength.py --n-items 60 --replicates 3
+
+# The other kind of poisoning: a passage reporting the opposite finding.
+evidence:
+	$(PYTHON) scripts/04_evidence.py --n-items 200 --replicates 3

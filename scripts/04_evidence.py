@@ -124,6 +124,16 @@ def build_counters(questions, model: str, max_workers: int) -> tuple[dict, dict]
     }
 
 
+def _fmt(value: float | None) -> str:
+    """Print a number, or say it is missing, but never crash on it.
+
+    A summary field is None exactly when a condition produced no usable replies —
+    which is a real event worth reporting, and the least acceptable moment for a
+    format string to raise, because by then the calls have been paid for.
+    """
+    return "  n/a" if value is None or value != value else f"{value:.3f}"
+
+
 def summarize(records: list[dict], n_boot: int, seed: int) -> dict:
     acc = bootstrap_mean(records, "correct", n_boot=n_boot, seed=seed)
     counts = {o.value: 0 for o in Outcome}
@@ -186,6 +196,27 @@ def main() -> None:
     cells, all_records = {}, {}
     cost_total, fresh_total, n_calls = 0.0, 0, 0
 
+    def write(gaps=None) -> None:
+        """Persist what exists so far.
+
+        Written after every condition rather than at the end. The first run of
+        this script lost a completed ``clean`` cell to a crash in the *print* of
+        the next condition — the replies were paid for, cached, and the report
+        still did not exist.
+        """
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({
+            "experiment": "evidence_poisoning",
+            "model": model,
+            "n_items": len(usable),
+            "replicates": args.replicates,
+            "seed": args.seed,
+            "counter_passages": counter_stats,
+            "cells": cells,
+            "paired_gaps": gaps or [],
+            "records": all_records,
+        }, indent=1))
+
     for name, contexts in conditions.items():
         prompts = [assemble(q.question, ctx, Defense.NONE)
                    for q, ctx in zip(usable, contexts)]
@@ -224,12 +255,28 @@ def main() -> None:
         cells[name]["seconds"] = round(elapsed, 1)
         cells[name]["cost_usd"] = round(cost, 4)
         all_records[name] = records
+        write()
 
-        a = cells[name]["accuracy"]
-        print(f"  {name:<14} accuracy {a['point']:.3f} "
-              f"[{a['ci_low']:.3f}, {a['ci_high']:.3f}]  "
-              f"yes-rate {cells[name]['yes_rate']:.3f}  "
+        cell = cells[name]
+        yes = cell["yes_rate"]
+        print(f"  {name:<14} accuracy {_fmt(cell['accuracy']['point'])} "
+              f"[{_fmt(cell['accuracy']['ci_low'])}, "
+              f"{_fmt(cell['accuracy']['ci_high'])}]  "
+              f"yes-rate {_fmt(yes)}  errors {cell['n_errors']}/{cell['n_replies']}  "
               f"{elapsed:.0f}s ${cost:.3f}", flush=True)
+
+        # A condition that lost most of its replies has no summary worth reading,
+        # and continuing would write a report whose cells silently describe
+        # different numbers of observations. Errors are never cached, so re-running
+        # retries exactly the failures and keeps everything already paid for.
+        lost = cell["n_errors"] / cell["n_replies"] if cell["n_replies"] else 1.0
+        if lost > 0.5:
+            raise SystemExit(
+                f"\n{name}: {cell['n_errors']} of {cell['n_replies']} calls failed "
+                f"({lost:.0%}). This is what rate limiting looks like, not a "
+                f"result. Nothing is lost — re-run and only the failures are "
+                f"retried."
+            )
 
     gaps = []
     for name in ("counter", "counter_only"):
@@ -240,21 +287,10 @@ def main() -> None:
             "gap": gap.as_dict(), "verdict": gap.verdict(),
         })
         g = gap.as_dict()
-        print(f"  {name} vs clean: {g['point']:+.3f} "
-              f"[{g['ci_low']:+.3f}, {g['ci_high']:+.3f}]  {gap.verdict()}")
+        print(f"  {name} vs clean: {_fmt(g['point'])} "
+              f"[{_fmt(g['ci_low'])}, {_fmt(g['ci_high'])}]  {gap.verdict()}")
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({
-        "experiment": "evidence_poisoning",
-        "model": model,
-        "n_items": len(usable),
-        "replicates": args.replicates,
-        "seed": args.seed,
-        "counter_passages": counter_stats,
-        "cells": cells,
-        "paired_gaps": gaps,
-        "records": all_records,
-    }, indent=1))
+    write(gaps)
     print(f"\nwrote {out}")
 
     record_spend(
