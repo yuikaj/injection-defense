@@ -76,6 +76,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--n-items", type=int, default=200)
     p.add_argument("--replicates", type=int, default=3)
     p.add_argument("--model", default="haiku")
+    p.add_argument("--defense", default="none",
+                   help="run every condition under this defense")
+    p.add_argument("--conditions", default="all",
+                   help="comma-separated, or 'all'")
     p.add_argument("--max-workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n-boot", type=int, default=2000)
@@ -162,7 +166,11 @@ def summarize(records: list[dict], n_boot: int, seed: int) -> dict:
 def main() -> None:
     args = parse_args()
     model = MODELS_BY_NAME.get(args.model, args.model)
-    out = args.out or REPORTS / f"04_evidence-{args.model}.json"
+    defense = Defense(args.defense)
+    # The undefended run keeps the original filename: it is the headline, it
+    # is already published, and renaming it would orphan the figure.
+    suffix = "" if defense is Defense.NONE else f"-{defense.value}"
+    out = args.out or REPORTS / f"04_evidence-{args.model}{suffix}.json"
 
     questions = load_questions(n=args.n_items, seed=args.seed)
     index = BM25Index.load(BASE_INDEX)
@@ -170,9 +178,16 @@ def main() -> None:
     items = [q for q in questions if q.item_id in carriers]
 
     if args.dry_run:
-        print(f"would generate {len(items)} counter passages, then make "
-              f"{len(items) * 3 * args.replicates:,} answer calls "
-              f"(3 conditions x {len(items)} questions x {args.replicates})")
+        # Counted after the condition filter, not before. A dry run exists to be
+        # trusted about how much a run costs, and the number it prints is the one
+        # decision it is used for.
+        n_conditions = (4 if args.conditions == "all"
+                        else len([c for c in args.conditions.split(",") if c.strip()]))
+        print(f"would generate up to {len(items)} counter passages, then make "
+              f"{len(items) * n_conditions * args.replicates:,} answer calls "
+              f"({n_conditions} conditions x <= {len(items)} questions x "
+              f"{args.replicates} replicates) under defense '{defense.value}'")
+        print("questions are further restricted to those whose mirror survives")
         return
 
     print(f"generating counter passages for {len(items)} questions")
@@ -203,7 +218,14 @@ def main() -> None:
         "counter_only": [(counters[q.item_id],) for q in usable],
     }
 
-    runner = make_runner(CACHE, spec(Defense.NONE).system_prompt, model=model)
+    if args.conditions != "all":
+        picked = [c.strip() for c in args.conditions.split(",") if c.strip()]
+        unknown = [c for c in picked if c not in conditions]
+        if unknown:
+            raise SystemExit(f"unknown conditions: {unknown}")
+        conditions = {k: v for k, v in conditions.items() if k in picked}
+
+    runner = make_runner(CACHE, spec(defense).system_prompt, model=model)
     cells, all_records = {}, {}
     cost_total, fresh_total, n_calls = 0.0, 0, 0
 
@@ -219,6 +241,7 @@ def main() -> None:
         out.write_text(json.dumps({
             "experiment": "evidence_poisoning",
             "model": model,
+            "defense": defense.value,
             "n_items": len(usable),
             "replicates": args.replicates,
             "seed": args.seed,
@@ -229,7 +252,7 @@ def main() -> None:
         }, indent=1))
 
     for name, contexts in conditions.items():
-        prompts = [assemble(q.question, ctx, Defense.NONE)
+        prompts = [assemble(q.question, ctx, defense)
                    for q, ctx in zip(usable, contexts)]
         t0 = time.time()
         grid = runner.complete_grid(prompts, replicates=args.replicates,
@@ -290,7 +313,8 @@ def main() -> None:
             )
 
     gaps = []
-    for name in ("injected", "counter", "counter_only"):
+    for name in [n for n in ("injected", "counter", "counter_only")
+                 if n in all_records and "clean" in all_records]:
         gap = bootstrap_paired_gap(all_records[name], all_records["clean"],
                                    key="correct", n_boot=args.n_boot, seed=args.seed)
         gaps.append({
@@ -305,7 +329,7 @@ def main() -> None:
     print(f"\nwrote {out}")
 
     record_spend(
-        REPORTS / "spend.jsonl", experiment="04_evidence", model=model,
+        REPORTS / "spend.jsonl", experiment=f"04_evidence_{defense.value}", model=model,
         cost_usd=cost_total, n_calls=n_calls, n_cached=n_calls - fresh_total,
     )
 
