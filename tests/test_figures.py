@@ -130,3 +130,38 @@ def test_every_label_used_by_a_figure_exists():
     """
     for name in DEFENSES + CONDITIONS:
         assert name in mf.LABELS, name
+
+
+def evidence_report(conditions=None) -> dict:
+    conditions = conditions or mf.CONTRAST_ORDER
+    return {"cells": {c: cell(0.0, a, 700) for c, a in
+                      zip(conditions, [0.883, 0.887, 0.545, 0.122])}}
+
+
+def test_the_contrast_figure_renders(figures_to_tmp):
+    mf.figure_contrast(evidence_report(), "light", "t")
+    assert list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_contrast_figure_skips_conditions_that_were_not_run(figures_to_tmp):
+    """The injected condition was added to this experiment after its first run.
+
+    A report written before that has three cells, not four, and must still plot.
+    """
+    mf.figure_contrast(evidence_report(["clean", "counter", "counter_only"]),
+                       "dark", "t")
+    assert list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_contrast_figure_writes_nothing_when_no_condition_exists(figures_to_tmp):
+    mf.figure_contrast({"cells": {}}, "light", "t")
+    assert not list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_contrast_order_puts_the_two_poisonings_next_to_each_other():
+    """The adjacency is the comparison; a reordering would bury it."""
+    order = mf.CONTRAST_ORDER
+    assert order.index("counter") - order.index("injected") == 1
+    assert order[-1] == "counter_only"
+    for name in order:
+        assert name in mf.LABELS, name

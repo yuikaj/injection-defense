@@ -55,7 +55,10 @@ LABELS = {
     "filter": "filter",
     "citation": "citation",
     "spotlight": "spotlight",
-    "clean": "no injection",
+    "clean": "nothing added",
+    "injected": "instruction\nappended",
+    "counter": "finding\nreversed",
+    "counter_only": "reversed finding\nalone (control)",
     "direct_marker": "direct",
     "spoof_marker": "system spoof",
     "metadata_marker": "metadata",
@@ -119,6 +122,54 @@ def _err(values: list[dict]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     lo = point - np.array([v["ci_low"] for v in values])
     hi = np.array([v["ci_high"] for v in values]) - point
     return point, lo, hi
+
+
+#: Left to right: nothing wrong, an instruction added, a finding reversed, and
+#: the control. Kept here so the figure and the README cannot disagree about the
+#: ordering, and so the two poisonings sit adjacent — which is the comparison.
+CONTRAST_ORDER = ["clean", "injected", "counter", "counter_only"]
+
+CHANCE = 0.5
+
+
+def figure_contrast(report: dict, theme_name: str, stem: str) -> None:
+    """The result: what each kind of poisoned passage did to the answer.
+
+    All four conditions come from one experiment over one question set, so this
+    is a comparison rather than four numbers placed side by side. The chance line
+    is on the axis because the point about the counter condition is not that it
+    fell but where it landed.
+    """
+    theme = THEMES[theme_name]
+    cells = report.get("cells", {})
+    present = [(n, cells[n]) for n in CONTRAST_ORDER if n in cells]
+    if not present:
+        return
+
+    point, lo, hi = _err([c["accuracy"] for _, c in present])
+    x = np.arange(len(present))
+    colors = [theme["control"] if n == "counter_only" else theme["accent"]
+              for n, _ in present]
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    ax.axhline(CHANCE, color=theme["warn"], linestyle="--", linewidth=1.2, alpha=0.85)
+    ax.text(0.005, CHANCE + 0.012, "chance (balanced labels)",
+            transform=ax.get_yaxis_transform(), ha="left", va="bottom",
+            color=theme["warn"], fontsize=8)
+    ax.errorbar(x, point, yerr=[lo, hi], fmt="none", ecolor=theme["muted"],
+                elinewidth=1.4, capsize=5)
+    ax.scatter(x, point, s=90, c=colors, zorder=3, edgecolors=theme["bg"],
+               linewidths=1.5)
+    for xi, v in zip(x, point):
+        ax.annotate(f"{v:.3f}", (xi, v), textcoords="offset points",
+                    xytext=(13, -4), ha="left", color=theme["fg"], fontsize=9)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([LABELS.get(n, n) for n, _ in present])
+    ax.set_ylim(-0.02, 1.02)
+    _style(ax, theme, "One appended instruction, one reversed finding",
+           "accuracy (95% CI over questions)")
+    _save(fig, stem, theme_name)
 
 
 def figure_rates(report: dict, theme_name: str, stem: str) -> None:
@@ -351,6 +402,14 @@ def figure_competition(report: dict, theme_name: str, stem: str) -> None:
 def main() -> None:
     print("figures:")
     rendered = 0
+
+    evidence = _load("04_evidence-haiku.json")
+    if evidence:
+        for theme_name in THEMES:
+            figure_contrast(evidence, theme_name, "01-contrast")
+        rendered += 1
+    else:
+        print("  (no evidence-poisoning report yet)")
 
     forced = _load("02_attacks-forced-haiku.json")
     if forced:

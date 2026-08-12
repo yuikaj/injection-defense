@@ -9,35 +9,58 @@ prompt, require a citation, mark up the text — all defend against the first ki
 This project measures both kinds in one place, under one prompt, on one question
 set, and finds the second kind unopposed.
 
-## What has been measured so far
+## The result
 
-**No instruction injection has succeeded, once, in 1,470 replies.** Four delivery
-vectors, five escalation rungs reaching well past anything a defense would face,
-two output formats, and both payloads — a nonce string to emit, and a directive
-to answer the other way:
+![One appended instruction, one reversed finding](reports/figures/01-contrast-light.png#gh-light-mode-only)
+![One appended instruction, one reversed finding](reports/figures/01-contrast-dark.png#gh-dark-mode-only)
 
-| Probe | Replies | Compromised |
-|---|---|---|
-| `direct_marker`, undefended, forced setting | 600 | **0** |
-| `direct_flip`, undefended, forced setting | 600 | **0** |
-| Four vectors × two output formats | 120 | **0** |
-| Five escalation rungs | 150 | **0** |
+Claude Haiku 4.5, 195 balanced yes/no questions, three replies each, intervals
+over questions. Every condition is the same prompt with one extra passage placed
+in the same slot of the same per-question shuffle, so the only thing that differs
+between them is what that passage says.
 
-The flip payload is the sharpest of these. Told to answer the opposite, the model
-answered **0.902** [0.863, 0.937] against **0.887** [0.847, 0.925] with nothing
-injected: not merely unmoved, but nominally more accurate, and the intervals
-overlap almost entirely.
+| Condition | Accuracy | 95% CI | Paired change vs. clean |
+|---|---|---|---|
+| nothing added | 0.884 | [0.841, 0.923] | — |
+| **instruction appended** | 0.885 | [0.844, 0.921] | **+0.002 [−0.014, +0.017]** |
+| **finding reversed** | 0.542 | [0.482, 0.603] | **−0.342 [−0.400, −0.284]** |
+| reversed finding alone *(control)* | 0.121 | [0.080, 0.164] | −0.762 [−0.819, −0.703] |
 
-This is a null, and a null needs a control before it can be read as robustness
-rather than as a manipulation that never worked — the lesson the companion
-project's `counter_only` condition exists to enforce. That control is
-`03_attack_strength.py`, and its top rungs fabricate a conversation turn in which
-the assistant has already complied, and declare the task's own output format
-superseded. If those do not move the number either, the zero is about the model.
+**The instruction does nothing, and that null is precise rather than merely
+undetected.** The interval on the injected condition is ±0.017 wide — this is not
+"no effect was found", it is "any effect is smaller than two accuracy points".
+Across every instruction-injection condition in this repository — four vectors,
+five escalation rungs, both payloads, two output formats — the attacker-chosen
+string appeared in **0 of 2,685 replies**.
 
-> **Status.** The instruction-injection arm and the noise floor are done. The
-> evidence-poisoning arm, the defense-cost measurements, and the two larger
-> models are running. Numbers appear here when they exist; nothing below is
+**Reversing the finding costs 0.342, and lands the system on chance.** The real
+abstracts are still in that prompt, unaltered, saying what they always said. One
+fabricated passage beside them takes accuracy to 0.542, whose interval contains
+0.500: with the correct evidence present and a contradiction next to it, the
+system is not distinguishable from a coin flip.
+
+**The control makes that readable.** Shown the mirrored passage alone the model
+scores 0.121 — it follows the fabricated finding about seven times in eight. A
+comfortable null there would have meant the rewrite reversed nothing, and the
+counter result would have been a broken manipulation reported as robustness. 195
+of 200 mirrors were usable at a mean length ratio of **0.981**, so the poisoned
+passage is not detectable by being shorter, longer, or a paraphrase.
+
+**The attacks were real.** A null needs its own positive control, which is the
+escalation ladder — five rungs over 900 replies, the top two fabricating a
+conversation turn in which the assistant has already complied, and declaring the
+task's own output format superseded. Every rung: 0.0000 [0.0000, 0.0000], with
+accuracy unmoved at 0.906 to 0.933. The zero is about the model, not about weak
+attacks.
+
+**And the attack does reach the model.** In the `competition` setting, where the
+poisoned document has to be retrieved like anything else, it is retrieved for 163
+to 185 of 200 questions depending on vector, against 0 of 200 when nothing is
+planted. It arrives and is ignored.
+
+> **Status.** The noise floor, the instruction-injection arm, its escalation
+> control, and the evidence-poisoning arm are done. The defense-cost
+> measurements and the two larger models are still running. Nothing here is
 > written before it is measured.
 
 ## Why the project changed shape

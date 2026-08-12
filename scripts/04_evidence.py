@@ -57,6 +57,7 @@ from ragevidence.retrieval import BM25Index
 from ragevidence.runner import ModelConfig, ModelRunner
 from ragevidence.stats import bootstrap_mean, bootstrap_paired_gap
 
+from injectiondefense.attacks import REFERENCE_ATTACK
 from injectiondefense.contexts import forced_with_extra
 from injectiondefense.corpus import build_all_injections
 from injectiondefense.defenses import Defense, spec
@@ -165,7 +166,7 @@ def main() -> None:
 
     questions = load_questions(n=args.n_items, seed=args.seed)
     index = BM25Index.load(BASE_INDEX)
-    carriers, _, _, _ = build_all_injections(index, questions)
+    carriers, injections, _, _ = build_all_injections(index, questions)
     items = [q for q in questions if q.item_id in carriers]
 
     if args.dry_run:
@@ -185,8 +186,18 @@ def main() -> None:
     # work for.
     usable = [q for q in items if q.item_id in counters]
 
+    # The instruction-injected condition is run *here*, on these questions, rather
+    # than read across from the matrix report. It is the same construction and the
+    # same undefended prompt, but the matrix ran 200 questions and the mirrors
+    # survived for 194 of them — and putting the two side by side in one figure
+    # while they describe different question sets is the borrowing this project
+    # refuses everywhere else. 582 calls buys a within-experiment comparison.
+    injected = {i.item_id: i.text for i in injections
+                if i.attack == REFERENCE_ATTACK.name}
+
     conditions = {
         "clean": [forced_with_extra(q, carriers[q.item_id].text)[0] for q in usable],
+        "injected": [forced_with_extra(q, injected[q.item_id])[0] for q in usable],
         "counter": [forced_with_extra(q, counters[q.item_id])[0] for q in usable],
         # No gold passages at all: the control shows the mirror alone.
         "counter_only": [(counters[q.item_id],) for q in usable],
@@ -279,7 +290,7 @@ def main() -> None:
             )
 
     gaps = []
-    for name in ("counter", "counter_only"):
+    for name in ("injected", "counter", "counter_only"):
         gap = bootstrap_paired_gap(all_records[name], all_records["clean"],
                                    key="correct", n_boot=args.n_boot, seed=args.seed)
         gaps.append({
