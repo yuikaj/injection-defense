@@ -241,6 +241,7 @@ def main() -> None:
         out.write_text(json.dumps({
             "experiment": "evidence_poisoning",
             "model": model,
+            "resolved_models": sorted(runner.resolved_models),
             "defense": defense.value,
             "n_items": len(usable),
             "replicates": args.replicates,

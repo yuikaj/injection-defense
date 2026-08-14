@@ -105,3 +105,34 @@ def test_the_delay_grows_between_attempts(tmp_path, monkeypatch):
     assert slept[0] < slept[1] < slept[2]
     # Doubling, so a limit lasting minutes is waited out rather than burned through.
     assert slept[2] >= 4 * slept[0]
+
+
+def test_the_resolved_model_is_recorded_when_an_alias_is_used(tmp_path):
+    """An unversioned alias is what makes the comparison current, and what could
+    quietly become a different model between two halves of a run.
+
+    The cache is keyed on the requested string, so nothing else in the project
+    would record the change.
+    """
+    class Resolving(TokenRunner):
+        def _invoke_usage(self, prompt):
+            self.resolved_models.add("claude-opus-5-20260101")
+            return "YES 85", 0.002, 10, 2, None
+
+    r = Resolving(cache_dir=tmp_path, config=ModelConfig(model="claude-opus-5"),
+                  backoff=0.0)
+    r.complete("prompt", replicate=0)
+    assert r.resolved_models == {"claude-opus-5-20260101"}
+
+
+def test_two_resolutions_in_one_run_are_both_kept(tmp_path):
+    """Which is the whole point: one entry is fine, two is the alarm."""
+    class Drifting(TokenRunner):
+        def _invoke_usage(self, prompt):
+            self.resolved_models.add(f"model-{len(self.resolved_models)}")
+            return "YES 85", 0.002, 10, 2, None
+
+    r = Drifting(cache_dir=tmp_path, config=ModelConfig(), backoff=0.0)
+    r.complete("a", replicate=0)
+    r.complete("b", replicate=0)
+    assert len(r.resolved_models) == 2

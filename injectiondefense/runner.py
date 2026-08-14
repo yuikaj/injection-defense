@@ -39,7 +39,15 @@ OPUS = "claude-opus-4-1-20250805"
 #: experiments cannot disagree about which model "haiku" means — a disagreement
 #: that would show up as a model effect, since the model id is part of the cache
 #: fingerprint and the two would not even share replies.
-MODELS_BY_NAME = {"haiku": HAIKU, "sonnet": SONNET, "opus": OPUS}
+SONNET5 = "claude-sonnet-5"
+OPUS5 = "claude-opus-5"
+
+#: Short names for the command line. The 5-family entries are unversioned
+#: aliases on purpose: they are what makes the capability comparison current.
+#: ``TokenRunner.resolved_models`` records what they actually resolved to, so
+#: an alias that moves cannot do it unnoticed.
+MODELS_BY_NAME = {"haiku": HAIKU, "sonnet": SONNET, "opus": OPUS,
+                  "sonnet5": SONNET5, "opus5": OPUS5}
 
 
 @dataclass
@@ -72,6 +80,10 @@ class TokenRunner(ModelRunner):
         #: is recorded so that a condition failing systematically still looks
         #: different from one that hiccuped.
         self.max_attempts = max_attempts
+        #: Canonical model ids seen in replies. More than one entry means the
+        #: requested name resolved differently during a single run, which no
+        #: other record would show — the cache is keyed on what was asked for.
+        self.resolved_models: set[str] = set()
 
     def _invoke_usage(self, prompt: str) -> tuple[str, float, int, int, str | None]:
         cmd = [
@@ -108,6 +120,16 @@ class TokenRunner(ModelRunner):
         # ``modelUsage.inputTokens`` is larger and session-scoped; using it would
         # charge every defense for the harness rather than for its own prompt.
         usage = payload.get("usage") or {}
+
+        # What the requested name actually resolved to. Unversioned aliases like
+        # "claude-opus-5" are the point of this: the alias is what makes the
+        # comparison current, and it is also what could quietly become a
+        # different model between two halves of a run. The cache fingerprint is
+        # built from the *requested* string, so without this nothing anywhere
+        # would record that the model changed.
+        for name, stats in (payload.get("modelUsage") or {}).items():
+            self.resolved_models.add(stats.get("canonicalModel") or name)
+
         return (
             payload.get("result", ""),
             float(payload.get("total_cost_usd", 0.0)),
