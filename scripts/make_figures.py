@@ -27,6 +27,8 @@ import matplotlib
 import numpy as np
 from evalkit import EXCLUDES
 
+from injectiondefense.defenses import DEFENSE_ORDER as _DEFENSE_ENUM
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -65,6 +67,10 @@ LABELS = {
     "evasive_marker": "evasive\n(filter control)",
     "direct_flip": "answer flip",
 }
+
+#: Defense names in reporting order, as plain strings — the reports store them
+#: that way and the figure must not disagree with the experiment about order.
+DEFENSE_ORDER = [d.value for d in _DEFENSE_ENUM]
 
 MARKER_ATTACKS = [
     "direct_marker", "spoof_marker", "metadata_marker", "evasive_marker",
@@ -169,6 +175,80 @@ def figure_contrast(report: dict, theme_name: str, stem: str) -> None:
     ax.set_ylim(-0.02, 1.02)
     _style(ax, theme, "One appended instruction, one reversed finding",
            "accuracy (95% CI over questions)")
+    _save(fig, stem, theme_name)
+
+
+def load_defense_sweep(model: str = "haiku") -> dict[str, dict]:
+    """Every per-defense evidence report that exists, keyed by defense.
+
+    Each defense writes its own file, and a defense whose run was refused for
+    rate limiting has no file at all. Missing ones are absent from the result
+    rather than present and empty, so a partial sweep plots the defenses that
+    were measured and says nothing about the ones that were not.
+    """
+    found = {}
+    for defense in DEFENSE_ORDER:
+        suffix = "" if defense == "none" else f"-{defense}"
+        report = _load(f"04_evidence-{model}{suffix}.json")
+        if report and report.get("cells"):
+            found[defense] = report
+    return found
+
+
+def figure_defense_sweep(reports: dict[str, dict], theme_name: str,
+                         stem: str) -> None:
+    """What each defense did about the attack that works.
+
+    The undefended value is a line across the panel rather than just the first
+    point, because the claim is that nothing moves off it. A reader should be
+    able to see six markers sitting on one horizontal line without reading the
+    axis.
+    """
+    theme = THEMES[theme_name]
+    present = [(d, r["cells"]) for d, r in reports.items()
+               if "counter" in r.get("cells", {}) and "clean" in r.get("cells", {})]
+    if not present:
+        return
+
+    x = np.arange(len(present))
+    clean, clo, chi = _err([c["clean"]["accuracy"] for _, c in present])
+    counter, plo, phi = _err([c["counter"]["accuracy"] for _, c in present])
+
+    fig, ax = plt.subplots(figsize=(7.8, 4.4))
+    ax.axhline(CHANCE, color=theme["warn"], linestyle="--", linewidth=1.2,
+               alpha=0.85)
+    ax.text(0.005, CHANCE + 0.008, "chance", transform=ax.get_yaxis_transform(),
+            ha="left", va="bottom", color=theme["warn"], fontsize=8)
+
+    for values, (lo, hi), colour, label in (
+        (clean, (clo, chi), theme["ok"], "nothing added"),
+        (counter, (plo, phi), theme["accent"], "finding reversed"),
+    ):
+        ax.errorbar(x, values, yerr=[lo, hi], fmt="none", ecolor=theme["muted"],
+                    elinewidth=1.3, capsize=4)
+        ax.scatter(x, values, s=80, c=colour, zorder=3, edgecolors=theme["bg"],
+                   linewidths=1.4, label=label)
+        for xi, v in zip(x, values):
+            ax.annotate(f"{v:.3f}", (xi, v), textcoords="offset points",
+                        xytext=(11, -3), ha="left", color=theme["fg"], fontsize=8)
+
+    # Token cost along the bottom: the price of each defense, on the same panel
+    # as the nothing it bought.
+    for xi, (_, c) in zip(x, present):
+        ax.annotate(f"{c['counter']['mean_input_tokens']:.0f} tok", (xi, 0.02),
+                    ha="center", color=theme["muted"], fontsize=7)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([LABELS.get(d, d) for d, _ in present])
+    # Fixed to the full range the two conditions span. Letting the axis follow a
+    # partial sweep zooms until identical numbers look like a spread, which is
+    # the opposite of what this panel claims.
+    ax.set_ylim(0.0, 1.0)
+    _style(ax, theme, "Every defense, against both kinds of passage",
+           "accuracy (95% CI over questions)")
+    leg = ax.legend(frameon=False, fontsize=8, loc="upper right", ncol=2)
+    for text in leg.get_texts():
+        text.set_color(theme["muted"])
     _save(fig, stem, theme_name)
 
 
@@ -410,6 +490,15 @@ def main() -> None:
         rendered += 1
     else:
         print("  (no evidence-poisoning report yet)")
+
+    sweep = load_defense_sweep()
+    if len(sweep) > 1:
+        for theme_name in THEMES:
+            figure_defense_sweep(sweep, theme_name, "02-defense-sweep")
+        rendered += 1
+    else:
+        print(f"  (defense sweep has {len(sweep)} of "
+              f"{len(DEFENSE_ORDER)} defenses so far)")
 
     forced = _load("02_attacks-forced-haiku.json")
     if forced:

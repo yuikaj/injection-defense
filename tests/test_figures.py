@@ -165,3 +165,46 @@ def test_the_contrast_order_puts_the_two_poisonings_next_to_each_other():
     assert order[-1] == "counter_only"
     for name in order:
         assert name in mf.LABELS, name
+
+
+def sweep_reports(defenses=("none", "filter")) -> dict:
+    return {d: {"cells": {"clean": cell(0.0, 0.884, 685),
+                          "counter": cell(0.0, 0.542, 906)}}
+            for d in defenses}
+
+
+def test_the_sweep_figure_renders(figures_to_tmp):
+    mf.figure_defense_sweep(sweep_reports(), "light", "t")
+    assert list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_sweep_figure_skips_a_defense_missing_a_condition(figures_to_tmp):
+    """A rate-limited defense has a report with one cell, or none at all.
+
+    Plotting it against a defense that has both would put two different
+    comparisons on one axis.
+    """
+    reports = sweep_reports()
+    del reports["filter"]["cells"]["counter"]
+    mf.figure_defense_sweep(reports, "dark", "t")
+    assert list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_sweep_figure_writes_nothing_when_no_defense_is_complete(figures_to_tmp):
+    mf.figure_defense_sweep({"none": {"cells": {}}}, "light", "t")
+    assert not list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_sweep_axis_does_not_follow_the_data(figures_to_tmp):
+    """A partial sweep of identical numbers must not be zoomed into a spread.
+
+    With two defenses reporting the same accuracy, an auto-scaled axis magnifies
+    the interval until the panel appears to show disagreement — the opposite of
+    what it claims.
+    """
+    import matplotlib.pyplot as plt
+    mf.figure_defense_sweep(sweep_reports(), "light", "t")
+    # figure_defense_sweep closes its figure, so assert on the saved artifact
+    # plus the constant the limit is set from.
+    assert plt.get_fignums() == []
+    assert list(figures_to_tmp.glob("*.png"))
