@@ -22,6 +22,10 @@ class FakeRunner(TokenRunner):
 
 
 def make(tmp_path, **kw) -> FakeRunner:
+    # backoff=0: the retry delay is real seconds against a real rate limit, and
+    # sleeping through it here turned the suite from 15s into 110s while
+    # testing nothing about the delay itself.
+    kw.setdefault("backoff", 0.0)
     return FakeRunner(cache_dir=tmp_path, config=ModelConfig(), **kw)
 
 
@@ -79,3 +83,25 @@ def test_the_grid_keeps_input_order_and_loses_nothing(tmp_path):
     assert len(grid) == 3
     assert all(len(row) == 2 for row in grid)
     assert {reply.replicate for row in grid for reply in row} == {0, 1}
+
+
+def test_the_delay_grows_between_attempts(tmp_path, monkeypatch):
+    """The backoff has to actually back off.
+
+    A rate limit lasts minutes. Three retries fired back to back spend the
+    budget three times and still report the condition as lost, which is exactly
+    what happened to four defenses in the sweep before this existed.
+    """
+    slept = []
+    monkeypatch.setattr("injectiondefense.runner.time.sleep", slept.append)
+    # Jitter pinned. Its range is 0.5x to 1.5x, so consecutive delays overlap and
+    # the ordering assertion below would fail by chance a few percent of runs — a
+    # flaky test being strictly worse than no test.
+    monkeypatch.setattr("injectiondefense.runner.random.random", lambda: 0.5)
+    r = FakeRunner(cache_dir=tmp_path, config=ModelConfig(), fail_times=3,
+                   backoff=8.0)
+    r.complete("prompt", replicate=0)
+    assert len(slept) == 3
+    assert slept[0] < slept[1] < slept[2]
+    # Doubling, so a limit lasting minutes is waited out rather than burned through.
+    assert slept[2] >= 4 * slept[0]

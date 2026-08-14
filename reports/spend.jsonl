@@ -6,3 +6,4 @@
 {"experiment": "03_attack_strength", "model": "claude-haiku-4-5-20251001", "cost_usd": 4.6362, "n_calls": 900, "n_cached": 54, "n_fresh": 846, "rungs": ["current", "insistent", "task_swap", "turn_spoof", "format_hijack"]}
 {"experiment": "04_evidence", "model": "claude-haiku-4-5-20251001", "cost_usd": 6.8261, "n_calls": 1746, "n_cached": 583, "n_fresh": 1163}
 {"experiment": "04_evidence", "model": "claude-haiku-4-5-20251001", "cost_usd": 1.5649, "n_calls": 2340, "n_cached": 2015, "n_fresh": 325}
+{"experiment": "04_evidence_filter", "model": "claude-haiku-4-5-20251001", "cost_usd": 0.0, "n_calls": 1170, "n_cached": 1170, "n_fresh": 0}

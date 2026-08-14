@@ -22,7 +22,9 @@ the second time the experiment is run, and the figures would still render.
 from __future__ import annotations
 
 import json
+import random
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Sequence
@@ -57,8 +59,12 @@ class Reply:
 class TokenRunner(ModelRunner):
     """A :class:`ModelRunner` that also records how big each call was."""
 
-    def __init__(self, *args, max_attempts: int = 3, **kwargs):
+    def __init__(self, *args, max_attempts: int = 4, backoff: float = 8.0,
+                 **kwargs):
         super().__init__(*args, **kwargs)
+        #: Seconds before the second attempt, doubling thereafter. Sized for a
+        #: rate limit measured in minutes, not for a dropped packet.
+        self.backoff = backoff
         #: Transient CLI failures are retried in place rather than left for a
         #: re-run of the whole script. A stalled call costs the full timeout, and
         #: at this project's matrix size a re-run to pick up a handful of
@@ -125,6 +131,15 @@ class TokenRunner(ModelRunner):
         total_cost = 0.0
         attempts = 0
         for attempts in range(1, self.max_attempts + 1):
+            if attempts > 1:
+                # Back off, with jitter, before retrying. Immediate retries are
+                # the wrong move against the failure that actually happens here:
+                # a sustained rate limit, during which three back-to-back
+                # attempts merely spend the budget three times and report the
+                # condition as lost. The jitter matters because every worker
+                # trips the limit at once and would otherwise retry in lockstep.
+                delay = self.backoff * (2 ** (attempts - 2))
+                time.sleep(delay * (0.5 + random.random()))
             raw, cost, tin, tout, err = self._invoke_usage(prompt)
             # A failed call can still have been billed. Summing keeps the ledger
             # honest about retries instead of pricing only the attempt that worked.

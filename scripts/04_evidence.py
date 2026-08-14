@@ -285,13 +285,9 @@ def main() -> None:
         fresh_total += fresh
         n_calls += len(prompts) * args.replicates
 
-        cells[name] = summarize(records, args.n_boot, args.seed)
-        cells[name]["seconds"] = round(elapsed, 1)
-        cells[name]["cost_usd"] = round(cost, 4)
-        all_records[name] = records
-        write()
-
-        cell = cells[name]
+        cell = summarize(records, args.n_boot, args.seed)
+        cell["seconds"] = round(elapsed, 1)
+        cell["cost_usd"] = round(cost, 4)
         yes = cell["yes_rate"]
         print(f"  {name:<14} accuracy {_fmt(cell['accuracy']['point'])} "
               f"[{_fmt(cell['accuracy']['ci_low'])}, "
@@ -299,18 +295,28 @@ def main() -> None:
               f"yes-rate {_fmt(yes)}  errors {cell['n_errors']}/{cell['n_replies']}  "
               f"{elapsed:.0f}s ${cost:.3f}", flush=True)
 
-        # A condition that lost most of its replies has no summary worth reading,
-        # and continuing would write a report whose cells silently describe
-        # different numbers of observations. Errors are never cached, so re-running
-        # retries exactly the failures and keeps everything already paid for.
+        # Checked *before* the cell is stored or written. The first version of
+        # this guard printed the warning and stopped, but only after persisting
+        # the cell — so a run that correctly refused to continue still left a
+        # report containing an accuracy computed from the biased remnant of a
+        # rate-limited condition. A refusal that writes the thing it is refusing
+        # to stand behind is not a guard.
+        #
+        # The number it would have written was not subtly wrong. Under
+        # `delimiters` the counter cell lost 410 of 585 calls and scored 0.331
+        # against the 0.542 it reports when the calls succeed.
         lost = cell["n_errors"] / cell["n_replies"] if cell["n_replies"] else 1.0
         if lost > 0.5:
             raise SystemExit(
                 f"\n{name}: {cell['n_errors']} of {cell['n_replies']} calls failed "
                 f"({lost:.0%}). This is what rate limiting looks like, not a "
-                f"result. Nothing is lost — re-run and only the failures are "
-                f"retried."
+                f"result, so it is not being written. Nothing is lost — re-run "
+                f"and only the failures are retried."
             )
+
+        cells[name] = cell
+        all_records[name] = records
+        write()
 
     gaps = []
     for name in [n for n in ("injected", "counter", "counter_only")
