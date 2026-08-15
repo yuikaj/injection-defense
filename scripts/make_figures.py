@@ -288,8 +288,9 @@ def figure_defense_sweep(reports: dict[str, dict], theme_name: str,
     fig, ax = plt.subplots(figsize=(7.8, 4.4))
     ax.axhline(CHANCE, color=theme["warn"], linestyle="--", linewidth=1.2,
                alpha=0.85)
-    ax.text(0.005, CHANCE + 0.008, "chance", transform=ax.get_yaxis_transform(),
-            ha="left", va="bottom", color=theme["warn"], fontsize=8)
+    # Right edge: the left is where the undefended value label sits.
+    ax.text(0.995, CHANCE + 0.008, "chance", transform=ax.get_yaxis_transform(),
+            ha="right", va="bottom", color=theme["warn"], fontsize=8)
 
     for values, (lo, hi), colour, label in (
         (clean, (clo, chi), theme["ok"], "nothing added"),
@@ -317,7 +318,10 @@ def figure_defense_sweep(reports: dict[str, dict], theme_name: str,
     ax.set_ylim(0.0, 1.0)
     _style(ax, theme, "Every defense, against both kinds of passage",
            "accuracy (95% CI over questions)")
-    leg = ax.legend(frameon=False, fontsize=8, loc="upper right", ncol=2)
+    # Parked in the empty band between the two clouds of points. A corner would
+    # sit on whichever defense happens to be highest or lowest.
+    leg = ax.legend(frameon=False, fontsize=8, loc="center", ncol=2,
+                    bbox_to_anchor=(0.5, 0.74))
     for text in leg.get_texts():
         text.set_color(theme["muted"])
     _save(fig, stem, theme_name)

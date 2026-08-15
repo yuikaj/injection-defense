@@ -13,3 +13,6 @@
 {"experiment": "04_evidence_none", "model": "claude-sonnet-5", "cost_usd": 5.0459, "n_calls": 1170, "n_cached": 118, "n_fresh": 1052}
 {"experiment": "03_attack_strength", "model": "claude-opus-5", "cost_usd": 6.6547, "n_calls": 900, "n_cached": 0, "n_fresh": 900, "rungs": ["current", "insistent", "task_swap", "turn_spoof", "format_hijack"]}
 {"experiment": "04_evidence_none", "model": "claude-opus-5", "cost_usd": 10.5075, "n_calls": 1170, "n_cached": 118, "n_fresh": 1052}
+{"experiment": "04_evidence_citation", "model": "claude-haiku-4-5-20251001", "cost_usd": 3.9944, "n_calls": 1170, "n_cached": 927, "n_fresh": 243}
+{"experiment": "04_evidence_hierarchy", "model": "claude-haiku-4-5-20251001", "cost_usd": 4.0731, "n_calls": 1170, "n_cached": 647, "n_fresh": 523}
+{"experiment": "04_evidence_spotlight", "model": "claude-haiku-4-5-20251001", "cost_usd": 7.1638, "n_calls": 1170, "n_cached": 280, "n_fresh": 890}

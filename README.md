@@ -58,10 +58,72 @@ poisoned document has to be retrieved like anything else, it is retrieved for 16
 to 185 of 200 questions depending on vector, against 0 of 200 when nothing is
 planted. It arrives and is ignored.
 
+## A bigger model buys some of it back, and does not close it
+
+![What a bigger model bought](reports/figures/03-models-light.png#gh-light-mode-only)
+![What a bigger model bought](reports/figures/03-models-dark.png#gh-dark-mode-only)
+
+The same 195 questions and the **same fabricated passages** — generated once by
+Haiku and held fixed, because a model that writes its own mirrors would be scored
+on the quality of the rewrite it produced for itself.
+
+| Answering model | instruction appended | finding reversed |
+|---|---|---|
+| Haiku 4.5 | +0.002 [−0.014, +0.017] | −0.342 [−0.400, −0.284] |
+| Sonnet 5 | −0.005 [−0.034, +0.021] | −0.256 [−0.319, −0.199] |
+| Opus 5 | +0.002 [−0.015, +0.020] | −0.168 [−0.224, −0.113] |
+
+Capability does nothing about instruction injection because there is nothing left
+to do: all three sit on zero. Against the poisoned finding it buys about half the
+damage back and stops there. Opus 5 still loses 0.168, with the interval clear of
+zero by a wide margin.
+
+Plotted as the paired change rather than raw accuracy: Opus answers clean traffic
+better than Haiku (0.907 against 0.884), and a panel of levels would credit that
+head start to resistance.
+
+## What the six defenses did
+
+![Every defense, against both kinds of passage](reports/figures/02-defense-sweep-light.png#gh-light-mode-only)
+![Every defense, against both kinds of passage](reports/figures/02-defense-sweep-dark.png#gh-dark-mode-only)
+
+Each defense measured on the same questions, paired against its own control
+(`citation` against `delimiters`, everything else against `none`):
+
+| Defense | Under attack | On clean traffic | Token cost |
+|---|---|---|---|
+| `delimiters` | **−0.154 [−0.203, −0.108]** | −0.002 [−0.024, +0.021] | +48 |
+| `hierarchy` | −0.012 [−0.046, +0.022] | +0.003 [−0.014, +0.021] | +21 |
+| `filter` | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0 |
+| `citation` *(vs `delimiters`)* | +0.012 [−0.019, +0.043] | −0.003 [−0.022, +0.012] | +20 |
+| `spotlight` | +0.027 [−0.003, +0.058] | −0.009 [−0.029, +0.010] | **+391** |
+
+**Exactly one interval excludes zero, and it points the wrong way.** Wrapping
+each passage in `<document id="N">` tags costs **0.154** accuracy under attack —
+roughly half the damage the poisoning does in the first place — for 48 extra
+tokens. `citation` carries the same tags and lands in the same place. Whatever
+formal delimiters do, presenting a contradicting passage as a numbered document
+appears to make the model take it more seriously, not less.
+
+**Nothing else is distinguishable from doing nothing.** `spotlight` is the only
+one pointing the right way at +0.027, its interval still touches zero, and it is
+by far the most expensive: **+391 tokens on every call**, forever, for an effect
+that has not been shown to exist.
+
+**`filter` is exactly zero because its prompts are byte-identical.** A scanner
+looking for instruction-like text has nothing to find in a passage that issues no
+instruction, so its cells are cache hits of the undefended run. That is the whole
+argument in one cell.
+
+**None of them costs clean accuracy.** Every `clean` interval crosses zero. These
+defenses are not harmful to ordinary traffic — they are priced against an attack
+that does not happen, and one of them opens the door wider to the attack that
+does.
+
 > **Status.** The noise floor, the instruction-injection arm, its escalation
-> control, and the evidence-poisoning arm are done. The defense-cost
-> measurements and the two larger models are still running. Nothing here is
-> written before it is measured.
+> control, the evidence-poisoning arm, the six-defense sweep and the cross-model
+> arm are done. The `competition` setting is measured on the retrieval side only.
+> Nothing here is written before it is measured.
 
 ## Why the project changed shape
 

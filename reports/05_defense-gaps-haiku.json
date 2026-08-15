@@ -1,0 +1,183 @@
+{
+ "experiment": "defense_gaps",
+ "model": "haiku",
+ "n_boot": 2000,
+ "seed": 0,
+ "rows": [
+  {
+   "defense": "delimiters",
+   "control": "none",
+   "counter": {
+    "gap": {
+     "point": -0.1538461538461538,
+     "ci_low": -0.20341880341880342,
+     "ci_high": -0.1076923076923077,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "excludes"
+    },
+    "verdict": "excludes"
+   },
+   "clean": {
+    "gap": {
+     "point": -0.0017094017094017033,
+     "ci_low": -0.023931623931623847,
+     "ci_high": 0.02051282051282055,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "token_cost": 48.42905982905984
+  },
+  {
+   "defense": "hierarchy",
+   "control": "none",
+   "counter": {
+    "gap": {
+     "point": -0.011965811965811923,
+     "ci_low": -0.0461538461538461,
+     "ci_high": 0.022222222222222254,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "clean": {
+    "gap": {
+     "point": 0.0034188034188034067,
+     "ci_low": -0.013717948717948776,
+     "ci_high": 0.02051282051282055,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "token_cost": 21.295726495726512
+  },
+  {
+   "defense": "filter",
+   "control": "none",
+   "counter": {
+    "gap": {
+     "point": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "clean": {
+    "gap": {
+     "point": 0.0,
+     "ci_low": 0.0,
+     "ci_high": 0.0,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "token_cost": 0.0
+  },
+  {
+   "defense": "citation",
+   "control": "delimiters",
+   "counter": {
+    "gap": {
+     "point": 0.011965811965811979,
+     "ci_low": -0.018803418803418848,
+     "ci_high": 0.04277777777777756,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "clean": {
+    "gap": {
+     "point": -0.0034188034188034067,
+     "ci_low": -0.022222222222222143,
+     "ci_high": 0.011965811965811923,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "token_cost": 20.0
+  },
+  {
+   "defense": "spotlight",
+   "control": "none",
+   "counter": {
+    "gap": {
+     "point": 0.027350427350427364,
+     "ci_low": -0.0034188034188034093,
+     "ci_high": 0.058162393162392946,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "clean": {
+    "gap": {
+     "point": -0.008547008547008517,
+     "ci_low": -0.029059829059829068,
+     "ci_high": 0.01025641025641022,
+     "ci_level": 95.0,
+     "reference": 0.0,
+     "n_units": 195,
+     "n_obs": 585,
+     "n_boot": 2000,
+     "n_valid_boot": 2000,
+     "verdict": "crosses"
+    },
+    "verdict": "crosses"
+   },
+   "token_cost": 390.6188034188035
+  }
+ ]
+}

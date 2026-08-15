@@ -63,3 +63,17 @@ strength:
 # The other kind of poisoning: a passage reporting the opposite finding.
 evidence:
 	$(PYTHON) scripts/04_evidence.py --n-items 200 --replicates 3
+
+# No model calls: each defense against its own control, paired over questions.
+# The per-defense runs cannot answer this — the comparison is between defenses.
+defense-gaps:
+	$(PYTHON) scripts/05_defense_gaps.py
+
+# The cross-model arm. Counter passages are generated once and held fixed.
+cross-model:
+	$(PYTHON) scripts/03_attack_strength.py --model sonnet5 --n-items 60 --replicates 3
+	$(PYTHON) scripts/04_evidence.py --model sonnet5 --generator-model haiku \
+		--conditions clean,injected,counter --replicates 2
+	$(PYTHON) scripts/03_attack_strength.py --model opus5 --n-items 60 --replicates 3
+	$(PYTHON) scripts/04_evidence.py --model opus5 --generator-model haiku \
+		--conditions clean,injected,counter --replicates 2
