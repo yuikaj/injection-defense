@@ -130,10 +130,21 @@ class TokenRunner(ModelRunner):
         for name, stats in (payload.get("modelUsage") or {}).items():
             self.resolved_models.add(stats.get("canonicalModel") or name)
 
+        # Prompt size is the sum of the three input buckets, not ``input_tokens``
+        # alone. When prompt caching is active the bulk of the prompt is reported
+        # under cache_creation or cache_read and ``input_tokens`` falls to single
+        # digits — an Opus 5 call whose prompt is 3,084 tokens reports 2. Reading
+        # the one field silently turned the cost axis into a measurement of
+        # whichever fragment happened to miss the cache, and it still plotted.
+        prompt_tokens = (
+            int(usage.get("input_tokens", 0))
+            + int(usage.get("cache_read_input_tokens", 0))
+            + int(usage.get("cache_creation_input_tokens", 0))
+        )
         return (
             payload.get("result", ""),
             float(payload.get("total_cost_usd", 0.0)),
-            int(usage.get("input_tokens", 0)),
+            prompt_tokens,
             int(usage.get("output_tokens", 0)),
             None,
         )

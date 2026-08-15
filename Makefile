@@ -18,7 +18,7 @@ help:
 # that the dependency resolves to the local checkout instead of being looked for
 # on an index.
 install:
-	$(PYTHON) -m pip install --only-binary=:all: -e ../evalkit
+	$(PYTHON) -m pip install --only-binary=:all: -e ../notproven
 	$(PYTHON) -m pip install --only-binary=:all: -e ../rag-evidence
 	$(PYTHON) -m pip install --only-binary=:all: -e ".[dev]"
 

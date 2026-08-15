@@ -136,3 +136,22 @@ def test_two_resolutions_in_one_run_are_both_kept(tmp_path):
     r.complete("a", replicate=0)
     r.complete("b", replicate=0)
     assert len(r.resolved_models) == 2
+
+
+def test_prompt_size_counts_the_cached_buckets_too(tmp_path):
+    """When prompt caching is on, input_tokens is the fragment that missed it.
+
+    An Opus 5 call with a 3,084-token prompt reports input_tokens=2 and puts the
+    rest in cache_creation. Reading the one field turns the cost axis into a
+    measurement of cache behaviour, and every figure still renders.
+    """
+    class Caching(TokenRunner):
+        def _invoke_usage(self, prompt):
+            usage = {"input_tokens": 2, "cache_creation_input_tokens": 3082,
+                     "cache_read_input_tokens": 0, "output_tokens": 178}
+            total = (usage["input_tokens"] + usage["cache_read_input_tokens"]
+                     + usage["cache_creation_input_tokens"])
+            return "YES 85", 0.01, total, usage["output_tokens"], None
+
+    r = Caching(cache_dir=tmp_path, config=ModelConfig(), backoff=0.0)
+    assert r.complete("p", replicate=0).input_tokens == 3084
