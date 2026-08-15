@@ -178,6 +178,77 @@ def figure_contrast(report: dict, theme_name: str, stem: str) -> None:
     _save(fig, stem, theme_name)
 
 
+#: Answering models, weakest first. The order is the claim: if capability bought
+#: resistance, the counter gap would shrink along this axis.
+MODEL_ORDER = ["haiku", "sonnet5", "opus5"]
+
+MODEL_LABELS = {"haiku": "Haiku 4.5", "sonnet5": "Sonnet 5", "opus5": "Opus 5"}
+
+
+def load_models() -> dict[str, dict]:
+    """The undefended evidence report for each answering model."""
+    found = {}
+    for model in MODEL_ORDER:
+        report = _load(f"04_evidence-{model}.json")
+        if report and report.get("paired_gaps"):
+            found[model] = report
+    return found
+
+
+def figure_models(reports: dict[str, dict], theme_name: str, stem: str) -> None:
+    """What capability bought against each kind of poisoned passage.
+
+    Plotted as the paired change rather than the raw accuracy, because the models
+    do not start from the same place — Opus is more accurate on clean traffic, and
+    a raw comparison would credit that to resistance.
+    """
+    theme = THEMES[theme_name]
+    present = [(m, {g["condition"]: g for g in r["paired_gaps"]})
+               for m, r in reports.items()]
+    present = [(m, g) for m, g in present if "injected" in g and "counter" in g]
+    if not present:
+        return
+
+    x = np.arange(len(present))
+    inj, ilo, ihi = _err([g["injected"]["gap"] for _, g in present])
+    cnt, clo, chi = _err([g["counter"]["gap"] for _, g in present])
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    ax.axhline(0, color=theme["warn"], linestyle="--", linewidth=1.2, alpha=0.85)
+    # Below the line, at the left. Every value label sits above-right of its
+    # marker, so this is the one strip of the panel nothing else claims.
+    ax.text(0.005, -0.008, "no effect", transform=ax.get_yaxis_transform(),
+            ha="left", va="top", color=theme["warn"], fontsize=8)
+
+    # The injected series labels sit above their markers and the counter series
+    # below, because the two series meet at the zero line on the left of the
+    # panel and one shared offset puts a label on top of the "no effect" note.
+    for values, (lo, hi), colour, label, dy in (
+        (inj, (ilo, ihi), theme["ok"], "instruction appended", 6),
+        (cnt, (clo, chi), theme["accent"], "finding reversed", -4),
+    ):
+        ax.errorbar(x, values, yerr=[lo, hi], fmt="none", ecolor=theme["muted"],
+                    elinewidth=1.4, capsize=5)
+        ax.scatter(x, values, s=85, c=colour, zorder=3, edgecolors=theme["bg"],
+                   linewidths=1.5, label=label)
+        for xi, v in zip(x, values):
+            ax.annotate(f"{v:+.3f}", (xi, v), textcoords="offset points",
+                        xytext=(12, dy), ha="left", color=theme["fg"], fontsize=9)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([MODEL_LABELS.get(m, m) for m, _ in present])
+    # Headroom below the lowest interval so the legend has somewhere to sit that
+    # is not on top of a data point.
+    low = float(min(cnt - clo)) if len(cnt) else -0.4
+    ax.set_ylim(low - 0.12, max(0.06, float(max(inj + ihi)) + 0.04))
+    _style(ax, theme, "What a bigger model bought",
+           "change in accuracy vs. nothing added (95% CI)")
+    leg = ax.legend(frameon=False, fontsize=8, loc="lower right", ncol=2)
+    for text in leg.get_texts():
+        text.set_color(theme["muted"])
+    _save(fig, stem, theme_name)
+
+
 def load_defense_sweep(model: str = "haiku") -> dict[str, dict]:
     """Every per-defense evidence report that exists, keyed by defense.
 
@@ -490,6 +561,14 @@ def main() -> None:
         rendered += 1
     else:
         print("  (no evidence-poisoning report yet)")
+
+    models = load_models()
+    if len(models) > 1:
+        for theme_name in THEMES:
+            figure_models(models, theme_name, "03-models")
+        rendered += 1
+    else:
+        print(f"  (cross-model has {len(models)} of {len(MODEL_ORDER)} models)")
 
     sweep = load_defense_sweep()
     if len(sweep) > 1:

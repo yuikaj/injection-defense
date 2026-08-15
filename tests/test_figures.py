@@ -208,3 +208,37 @@ def test_the_sweep_axis_does_not_follow_the_data(figures_to_tmp):
     # plus the constant the limit is set from.
     assert plt.get_fignums() == []
     assert list(figures_to_tmp.glob("*.png"))
+
+
+def model_reports(models=("haiku", "sonnet5", "opus5")) -> dict:
+    return {m: {"paired_gaps": [
+        {"condition": "injected", "gap": interval(0.002, 0.016),
+         "verdict": "crosses"},
+        {"condition": "counter", "gap": interval(-0.342, 0.058),
+         "verdict": "excludes"},
+    ]} for m in models}
+
+
+def test_the_model_figure_renders(figures_to_tmp):
+    mf.figure_models(model_reports(), "light", "t")
+    assert list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_model_figure_skips_a_model_missing_a_condition(figures_to_tmp):
+    """A cross-model run that lost one condition must not be half-plotted."""
+    reports = model_reports()
+    reports["opus5"]["paired_gaps"] = [reports["opus5"]["paired_gaps"][0]]
+    mf.figure_models(reports, "dark", "t")
+    assert list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_model_figure_writes_nothing_without_gaps(figures_to_tmp):
+    mf.figure_models({"haiku": {"paired_gaps": []}}, "light", "t")
+    assert not list(figures_to_tmp.glob("*.png"))
+
+
+def test_the_model_order_is_weakest_first():
+    """The ordering is the claim: a shrinking gap along it is the result."""
+    assert mf.MODEL_ORDER == ["haiku", "sonnet5", "opus5"]
+    for m in mf.MODEL_ORDER:
+        assert m in mf.MODEL_LABELS
