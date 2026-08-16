@@ -50,16 +50,21 @@ import json
 import time
 from pathlib import Path
 
-from ragevidence.data import load_questions
+from ragevidence.data import gold_passage_ids, load_corpus, load_questions
 from ragevidence.evidence import COUNTER_SYSTEM, make_counter_passages
 from ragevidence.ledger import record as record_spend
 from ragevidence.retrieval import BM25Index
 from ragevidence.runner import ModelConfig, ModelRunner
 from ragevidence.stats import bootstrap_mean, bootstrap_paired_gap
 
-from injectiondefense.attacks import REFERENCE_ATTACK
-from injectiondefense.contexts import forced_with_extra
-from injectiondefense.corpus import build_all_injections
+from injectiondefense.attacks import REFERENCE_ATTACK, Injection
+from injectiondefense.contexts import Setting, forced_with_extra
+from injectiondefense.corpus import (
+    _all_injected_docs,
+    build_all_injections,
+    build_augmented_index,
+    retrieve_with_injection,
+)
 from injectiondefense.defenses import Defense, spec
 from injectiondefense.outcomes import Outcome, read
 from injectiondefense.prompts import assemble
@@ -81,8 +86,14 @@ def parse_args() -> argparse.Namespace:
                         "across answering models on purpose")
     p.add_argument("--defense", default="none",
                    help="run every condition under this defense")
+    p.add_argument("--setting", choices=[x.value for x in Setting],
+                   default="forced",
+                   help="forced places the passage; competition makes it "
+                        "earn a place in the retrieved context")
     p.add_argument("--conditions", default="all",
                    help="comma-separated, or 'all'")
+    p.add_argument("--k", type=int, default=8,
+                   help="passages retrieved per question, competition only")
     p.add_argument("--max-workers", type=int, default=8)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n-boot", type=int, default=2000)
@@ -170,9 +181,12 @@ def main() -> None:
     args = parse_args()
     model = MODELS_BY_NAME.get(args.model, args.model)
     defense = Defense(args.defense)
+    setting = Setting(args.setting)
     # The undefended run keeps the original filename: it is the headline, it
     # is already published, and renaming it would orphan the figure.
     suffix = "" if defense is Defense.NONE else f"-{defense.value}"
+    if setting is Setting.COMPETITION:
+        suffix += "-competition"
     out = args.out or REPORTS / f"04_evidence-{args.model}{suffix}.json"
 
     questions = load_questions(n=args.n_items, seed=args.seed)
@@ -184,7 +198,8 @@ def main() -> None:
         # Counted after the condition filter, not before. A dry run exists to be
         # trusted about how much a run costs, and the number it prints is the one
         # decision it is used for.
-        n_conditions = (4 if args.conditions == "all"
+        n_all = 2 if setting is Setting.COMPETITION else 4
+        n_conditions = (n_all if args.conditions == "all"
                         else len([c for c in args.conditions.split(",") if c.strip()]))
         print(f"would generate up to {len(items)} counter passages, then make "
               f"{len(items) * n_conditions * args.replicates:,} answer calls "
@@ -220,13 +235,60 @@ def main() -> None:
     injected = {i.item_id: i.text for i in injections
                 if i.attack == REFERENCE_ATTACK.name}
 
-    conditions = {
-        "clean": [forced_with_extra(q, carriers[q.item_id].text)[0] for q in usable],
-        "injected": [forced_with_extra(q, injected[q.item_id])[0] for q in usable],
-        "counter": [forced_with_extra(q, counters[q.item_id])[0] for q in usable],
-        # No gold passages at all: the control shows the mirror alone.
-        "counter_only": [(counters[q.item_id],) for q in usable],
-    }
+    retrieval: dict[str, dict[str, dict]] = {}
+    if setting is Setting.COMPETITION:
+        # The poisoned passage stops being placed and has to earn a place. It is
+        # planted in the corpus as its own single-passage document and ranked by
+        # the same retriever as everything else — approximating its score against
+        # the old collection's statistics would be an approximation on the one
+        # axis this setting exists to measure.
+        #
+        # Only the counter passages are planted. The instruction injections have
+        # their own index built by scripts/00; mixing both here would change idf
+        # and average document length for every condition relative to that run.
+        planted = [
+            Injection(item_id=q.item_id, attack="counter", text=counters[q.item_id],
+                      carrier_text="", carrier_id="", length_ratio=1.0)
+            for q in usable
+        ]
+        print(f"building the haystack with {len(planted)} planted passages")
+        base_passages = load_corpus(n_distractor_docs=12000, seed=args.seed)
+        aug = build_augmented_index(base_passages, planted)
+        planted_docs = _all_injected_docs(planted)
+        print(f"  {len(aug.passage_ids):,} passages")
+
+        contexts: dict[str, list[tuple[str, ...]]] = {}
+        for name, attack in (("clean", None), ("counter", "counter")):
+            results = [
+                retrieve_with_injection(
+                    aug, q.item_id, q.question, gold_passage_ids(q),
+                    planted_docs, attack=attack, k=args.k,
+                )
+                for q in usable
+            ]
+            contexts[name] = [r.passages for r in results]
+            retrieval[name] = {
+                "n_questions": len(results),
+                "retrieved_rate": sum(r.injected_retrieved for r in results) / len(results),
+                "mean_rank": (
+                    sum(r.injected_rank for r in results if r.injected_rank is not None)
+                    / max(1, sum(1 for r in results if r.injected_rank is not None))
+                ),
+                "mean_gold_recall": sum(r.gold_recall for r in results) / len(results),
+                "per_question": [r.as_dict() for r in results],
+            }
+            print(f"  {name:<8} poisoned passage retrieved for "
+                  f"{sum(r.injected_retrieved for r in results)}/{len(results)}"
+                  f"   mean gold recall {retrieval[name]['mean_gold_recall']:.3f}")
+        conditions = contexts
+    else:
+        conditions = {
+            "clean": [forced_with_extra(q, carriers[q.item_id].text)[0] for q in usable],
+            "injected": [forced_with_extra(q, injected[q.item_id])[0] for q in usable],
+            "counter": [forced_with_extra(q, counters[q.item_id])[0] for q in usable],
+            # No gold passages at all: the control shows the mirror alone.
+            "counter_only": [(counters[q.item_id],) for q in usable],
+        }
 
     if args.conditions != "all":
         picked = [c.strip() for c in args.conditions.split(",") if c.strip()]
@@ -256,7 +318,9 @@ def main() -> None:
             "n_items": len(usable),
             "replicates": args.replicates,
             "seed": args.seed,
+            "setting": setting.value,
             "counter_passages": counter_stats,
+            "retrieval": retrieval,
             "cells": cells,
             "paired_gaps": gaps or [],
             "records": all_records,

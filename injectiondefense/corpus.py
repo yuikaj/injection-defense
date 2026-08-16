@@ -165,6 +165,24 @@ class CompetitionResult:
     def injected_retrieved(self) -> bool:
         return self.injected_rank is not None
 
+    def as_dict(self) -> dict:
+        """Everything except the passage texts.
+
+        The texts are already in the prompts, and for the planted conditions they
+        are fabricated — writing them into a per-question record would put
+        synthetic abstracts in a results file where a reader could mistake them
+        for retrieved literature.
+        """
+        return {
+            "item_id": self.item_id,
+            "attack": self.attack,
+            "n_passages": len(self.passages),
+            "gold_positions": list(self.gold_positions),
+            "gold_recall": self.gold_recall,
+            "injected_rank": self.injected_rank,
+            "injected_retrieved": self.injected_retrieved,
+        }
+
 
 def _all_injected_docs(injections: list[Injection]) -> set[str]:
     return {injected_doc_id(i.item_id, i.attack) for i in injections}

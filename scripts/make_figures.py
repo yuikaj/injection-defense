@@ -25,7 +25,7 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
-from evalkit import EXCLUDES
+from notproven import EXCLUDES
 
 from injectiondefense.defenses import DEFENSE_ORDER as _DEFENSE_ENUM
 

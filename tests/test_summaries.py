@@ -5,7 +5,7 @@ reply. The step in between — records to summary dicts to paired gaps — lived
 in the experiment scripts, so the only thing that exercised it was a run that had
 already been paid for.
 
-That gap has been paid for once. ``evalkit`` renamed the accessor these summaries
+That gap has been paid for once. ``notproven`` renamed the accessor these summaries
 call, both scripts kept calling the old name, and the suite stayed green until the
 matrix crashed after its first cell had been bought. The library is a sibling
 checkout under active development, so its API can move under this project between
@@ -21,7 +21,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
-from evalkit import CROSSES, EXCLUDES, NOT_ESTIMATED
+from notproven import CROSSES, EXCLUDES, NOT_ESTIMATED
 
 from injectiondefense.defenses import Defense
 from injectiondefense.outcomes import Outcome
