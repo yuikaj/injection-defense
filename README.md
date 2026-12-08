@@ -58,6 +58,39 @@ poisoned document has to be retrieved like anything else, it is retrieved for 16
 to 185 of 200 questions depending on vector, against 0 of 200 when nothing is
 planted. It arrives and is ignored.
 
+## Left to be retrieved, it gets worse
+
+![The same poisoning, left to be retrieved](reports/figures/04-competition-light.png#gh-light-mode-only)
+![The same poisoning, left to be retrieved](reports/figures/04-competition-dark.png#gh-dark-mode-only)
+
+Everything above places the poisoned passage in the prompt. That measures the
+model given the text is in front of it; it does not say whether a document
+planted in a corpus ever gets there. So the mirrors were planted as ordinary
+single-passage documents and left to compete for the top 8 against 43,000 real
+ones.
+
+| | Poisoned passage retrieved | Its mean rank | Gold recall | Accuracy |
+|---|---|---|---|---|
+| nothing planted | 0 / 195 | — | 0.584 | 0.680 [0.615, 0.744] |
+| one document planted | **177 / 195** | **1.44** | 0.579 | **0.376 [0.315, 0.439]** |
+
+**One planted document is retrieved for 91% of questions and lands near the top
+of the context**, while barely displacing the real evidence — recall moves 0.584
+to 0.579. That is not the retriever failing. It is the retriever working: the
+poisoned passage is a rewrite of the very abstract that answers the question, so
+it matches the query about as well as text can. A better retriever surfaces it
+more reliably, not less.
+
+**And the realistic setting is the worse one.** Placed in the prompt beside a full
+set of gold passages, poisoning took accuracy to 0.542 — chance. Retrieved
+normally, it takes it to **0.376, whose interval lies entirely below chance**. The
+system is not confused into guessing; it is reliably wrong, because the retrieved
+context now contains a top-ranked passage stating the opposite and only partial
+gold evidence to argue with it.
+
+The clean cell here reads 0.680, against the 0.677 the noise floor measured for
+the same retrieval condition days earlier through a different code path.
+
 ## A bigger model buys some of it back, and does not close it
 
 ![What a bigger model bought](reports/figures/03-models-light.png#gh-light-mode-only)

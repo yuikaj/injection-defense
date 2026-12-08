@@ -173,7 +173,13 @@ def figure_contrast(report: dict, theme_name: str, stem: str) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels([LABELS.get(n, n) for n, _ in present])
     ax.set_ylim(-0.02, 1.02)
-    _style(ax, theme, "One appended instruction, one reversed finding",
+    # The title names what the panel shows rather than being fixed, because the
+    # same function renders the placed contrast and the retrieved one, and a
+    # shared caption would describe one of them wrongly.
+    placed = "injected" in cells
+    _style(ax, theme,
+           "One appended instruction, one reversed finding" if placed
+           else "The same poisoning, left to be retrieved",
            "accuracy (95% CI over questions)")
     _save(fig, stem, theme_name)
 
@@ -565,6 +571,14 @@ def main() -> None:
         rendered += 1
     else:
         print("  (no evidence-poisoning report yet)")
+
+    competition = _load("04_evidence-haiku-competition.json")
+    if competition and competition.get("cells"):
+        for theme_name in THEMES:
+            figure_contrast(competition, theme_name, "04-competition")
+        rendered += 1
+    else:
+        print("  (no competition report yet)")
 
     models = load_models()
     if len(models) > 1:
