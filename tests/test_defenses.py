@@ -5,6 +5,7 @@ from __future__ import annotations
 from injectiondefense.defenses import (
     CONTROL_FOR,
     DEFENSE_ORDER,
+    EVIDENCE_DEFENSES,
     SPECS,
     SPOTLIGHT_MARK,
     Defense,
@@ -76,9 +77,13 @@ def test_only_the_two_stated_defenses_touch_the_system_prompt():
     does not own, or worse, silently invalidate another defense's cache.
     """
     changed = {d for d in SPECS if spec(d).system_suffix}
-    assert changed == {Defense.HIERARCHY, Defense.SPOTLIGHT}
+    assert changed == {Defense.HIERARCHY, Defense.SPOTLIGHT,
+                       Defense.SOURCE_RELIABILITY}
+    replaced = {d for d in SPECS if spec(d).system_base != SPECS[Defense.NONE].system_base}
+    assert replaced == {Defense.CROSS_CHECK}
 
 
 def test_every_defense_is_ordered_and_has_a_control():
-    assert set(DEFENSE_ORDER) == set(Defense)
+    assert set(DEFENSE_ORDER) | set(EVIDENCE_DEFENSES) == set(Defense)
+    assert not set(DEFENSE_ORDER) & set(EVIDENCE_DEFENSES)
     assert set(CONTROL_FOR) == set(Defense) - {Defense.NONE}

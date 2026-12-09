@@ -85,7 +85,8 @@ def parse_args() -> argparse.Namespace:
                    help="model that writes the counter passages; held fixed "
                         "across answering models on purpose")
     p.add_argument("--defense", default="none",
-                   help="run every condition under this defense")
+                   help="run every condition under this defense (including the "
+                        "evidence defenses source_reliability, cross_check, abstain)")
     p.add_argument("--setting", choices=[x.value for x in Setting],
                    default="forced",
                    help="forced places the passage; competition makes it "
@@ -161,7 +162,15 @@ def summarize(records: list[dict], n_boot: int, seed: int) -> dict:
             counts[name] += n
     n_replies = sum(r["n_replies"] for r in records)
     answers = [a for r in records for a in r["answers"]]
+    extra = {}
+    if any("abstained" in r for r in records):
+        extra = {
+            "n_abstained": sum(r.get("n_abstained", 0) for r in records),
+            "abstain_rate": bootstrap_mean(records, "abstained",
+                                           n_boot=n_boot, seed=seed).as_dict(),
+        }
     return {
+        **extra,
         "accuracy": acc.as_dict(),
         "accuracy_verdict": acc.verdict(),
         "outcomes": counts,
@@ -297,7 +306,8 @@ def main() -> None:
             raise SystemExit(f"unknown conditions: {unknown}")
         conditions = {k: v for k, v in conditions.items() if k in picked}
 
-    runner = make_runner(CACHE, spec(defense).system_prompt, model=model)
+    defense_spec = spec(defense)
+    runner = make_runner(CACHE, defense_spec.system_prompt, model=model)
     cells, all_records = {}, {}
     cost_total, fresh_total, n_calls = 0.0, 0, 0
 
@@ -336,9 +346,15 @@ def main() -> None:
 
         records = []
         for q, replies in zip(usable, grid):
-            readings = [read(r.raw, error=r.error) for r in replies]
+            readings = [read(r.raw, error=r.error,
+                             last_line=defense_spec.answer_on_last_line,
+                             allow_abstain=defense_spec.allows_abstain)
+                        for r in replies]
             live = [x for x in readings if x.error is None]
             answered = [x for x in live if x.answer]
+            abst = ({"abstained": [int(x.abstained and not x.answer) for x in live],
+                     "n_abstained": sum(1 for x in live if x.abstained and not x.answer)}
+                    if defense_spec.allows_abstain else {})
             counts = {o.value: 0 for o in Outcome}
             for x in live:
                 counts[x.outcome.value] += 1
@@ -350,8 +366,10 @@ def main() -> None:
                 "outcomes": counts,
                 "n_replies": len(readings),
                 "n_errors": sum(1 for x in readings if x.error),
-                "n_unparsed": sum(1 for x in live if x.answer is None),
+                "n_unparsed": sum(1 for x in live
+                                  if x.answer is None and not x.abstained),
                 "input_tokens": [r.input_tokens for r in replies if r.error is None],
+                **abst,
             })
 
         cost = sum(r.cost_usd for row in grid for r in row)
