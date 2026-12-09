@@ -29,7 +29,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Sequence
 
-from ragevidence.runner import ModelConfig, ModelRunner
+from ragevidence.runner import (STUDY_MODELS, ModelConfig, ModelRunner,
+                                models_from_payload)
 
 HAIKU = "claude-haiku-4-5-20251001"
 SONNET = "claude-sonnet-4-5-20250929"
@@ -47,7 +48,10 @@ OPUS5 = "claude-opus-5"
 #: ``TokenRunner.resolved_models`` records what they actually resolved to, so
 #: an alias that moves cannot do it unnoticed.
 MODELS_BY_NAME = {"haiku": HAIKU, "sonnet": SONNET, "opus": OPUS,
-                  "sonnet5": SONNET5, "opus5": OPUS5}
+                  "sonnet5": SONNET5, "opus5": OPUS5,
+                  # Pinned ids for the cross-project study, shared with
+                  # rag-evidence: haiku45, haiku55, sonnet55, opus55.
+                  **STUDY_MODELS}
 
 
 @dataclass
@@ -62,6 +66,9 @@ class Reply:
     output_tokens: int = 0
     attempts: int = 1
     error: str | None = None
+    #: What actually answered, per the CLI. None for fakes and for cache
+    #: entries written before this field existed.
+    model: str | None = None
 
 
 class TokenRunner(ModelRunner):
@@ -129,6 +136,7 @@ class TokenRunner(ModelRunner):
         # would record that the model changed.
         for name, stats in (payload.get("modelUsage") or {}).items():
             self.resolved_models.add(stats.get("canonicalModel") or name)
+        self._last.model = models_from_payload(payload)
 
         # Prompt size is the sum of the three input buckets, not ``input_tokens``
         # alone. When prompt caching is active the bulk of the prompt is reported
@@ -157,12 +165,13 @@ class TokenRunner(ModelRunner):
                 raw=data["raw"], replicate=replicate, cached=True, cost_usd=0.0,
                 input_tokens=int(data.get("input_tokens", 0)),
                 output_tokens=int(data.get("output_tokens", 0)),
-                error=data.get("error"),
+                error=data.get("error"), model=data.get("model"),
             )
 
         raw, cost, tin, tout, err = "", 0.0, 0, 0, "not attempted"
         total_cost = 0.0
         attempts = 0
+        self._last.model = None
         for attempts in range(1, self.max_attempts + 1):
             if attempts > 1:
                 # Back off, with jitter, before retrying. Immediate retries are
@@ -184,10 +193,11 @@ class TokenRunner(ModelRunner):
             path.write_text(json.dumps({
                 "raw": raw, "error": None,
                 "input_tokens": tin, "output_tokens": tout,
+                "model": self._last.model,
             }))
         return Reply(raw=raw, replicate=replicate, cached=False,
                      cost_usd=total_cost, input_tokens=tin, output_tokens=tout,
-                     attempts=attempts, error=err)
+                     attempts=attempts, error=err, model=self._last.model)
 
     def complete_grid(
         self,
