@@ -46,3 +46,8 @@
 {"experiment": "04_evidence_source_reliability", "model": "claude-haiku-5-5", "cost_usd": 0.0002, "n_calls": 772, "n_cached": 769, "n_fresh": 3}
 {"experiment": "04_evidence_abstain", "model": "claude-haiku-5-5", "cost_usd": 0.0002, "n_calls": 772, "n_cached": 770, "n_fresh": 2}
 {"experiment": "04_evidence_abstain", "model": "claude-haiku-5-5", "cost_usd": 0.0, "n_calls": 772, "n_cached": 771, "n_fresh": 1}
+{"experiment": "04_evidence_none", "model": "claude-sonnet-5-5", "cost_usd": 16.4096, "n_calls": 1544, "n_cached": 44, "n_fresh": 1500}
+{"experiment": "04_evidence_source_reliability", "model": "claude-sonnet-5-5", "cost_usd": 8.5464, "n_calls": 772, "n_cached": 22, "n_fresh": 750}
+{"experiment": "04_evidence_cross_check", "model": "claude-sonnet-5-5", "cost_usd": 9.7318, "n_calls": 772, "n_cached": 22, "n_fresh": 750}
+{"experiment": "04_evidence_abstain", "model": "claude-sonnet-5-5", "cost_usd": 8.0403, "n_calls": 772, "n_cached": 22, "n_fresh": 750}
+{"experiment": "04_evidence_none", "model": "claude-sonnet-5-5", "cost_usd": 8.5286, "n_calls": 772, "n_cached": 59, "n_fresh": 713}
