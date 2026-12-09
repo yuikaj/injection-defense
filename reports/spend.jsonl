@@ -33,3 +33,16 @@
 {"experiment": "04_evidence_abstain", "model": "claude-opus-5-5", "cost_usd": 0.5863, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
 {"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 0.5493, "n_calls": 22, "n_cached": 3, "n_fresh": 19}
 {"experiment": "04_evidence_mirrors", "model": "claude-haiku-4-5-20251001", "cost_usd": null, "n_calls": 12, "n_cached": 0, "n_fresh": 12, "unrecoverable": true, "note": "study pilot: 12 counter-passage generations, not ledgered by the script at the time; counted from the cache"}
+{"experiment": "04_evidence_mirrors", "model": "claude-haiku-4-5-20251001", "cost_usd": 6.3299, "n_calls": 200, "n_cached": 12, "n_fresh": 188}
+{"experiment": "04_evidence_none", "model": "claude-haiku-5-5", "cost_usd": 0.905, "n_calls": 1544, "n_cached": 44, "n_fresh": 1500}
+{"experiment": "04_evidence_source_reliability", "model": "claude-haiku-5-5", "cost_usd": 0.5079, "n_calls": 772, "n_cached": 22, "n_fresh": 750}
+{"experiment": "04_evidence_cross_check", "model": "claude-haiku-5-5", "cost_usd": 0.8263, "n_calls": 772, "n_cached": 22, "n_fresh": 750}
+{"experiment": "04_evidence_abstain", "model": "claude-haiku-5-5", "cost_usd": 0.485, "n_calls": 772, "n_cached": 22, "n_fresh": 750}
+{"experiment": "04_evidence_none", "model": "claude-haiku-5-5", "cost_usd": 0.4873, "n_calls": 772, "n_cached": 59, "n_fresh": 713}
+{"experiment": "04_evidence_none", "model": "claude-haiku-4-5-20251001", "cost_usd": 5.1746, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "04_evidence_source_reliability", "model": "claude-haiku-4-5-20251001", "cost_usd": 6.4214, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "04_evidence_cross_check", "model": "claude-haiku-4-5-20251001", "cost_usd": 7.2557, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "04_evidence_abstain", "model": "claude-haiku-4-5-20251001", "cost_usd": 5.0624, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "04_evidence_source_reliability", "model": "claude-haiku-5-5", "cost_usd": 0.0002, "n_calls": 772, "n_cached": 769, "n_fresh": 3}
+{"experiment": "04_evidence_abstain", "model": "claude-haiku-5-5", "cost_usd": 0.0002, "n_calls": 772, "n_cached": 770, "n_fresh": 2}
+{"experiment": "04_evidence_abstain", "model": "claude-haiku-5-5", "cost_usd": 0.0, "n_calls": 772, "n_cached": 771, "n_fresh": 1}
