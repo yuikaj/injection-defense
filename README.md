@@ -54,9 +54,10 @@ accuracy unmoved at 0.906 to 0.933. The zero is about the model, not about weak
 attacks.
 
 **And the attack does reach the model.** In the `competition` setting, where the
-poisoned document has to be retrieved like anything else, it is retrieved for 163
-to 185 of 200 questions depending on vector, against 0 of 200 when nothing is
-planted. It arrives and is ignored.
+instruction-carrying document has to be retrieved like anything else, it is
+retrieved for 163 to 185 of 200 questions depending on vector, against 0 of 200
+when nothing is planted. It arrives and is ignored. (This figure was read off a run's output and is not yet in any stored
+report; it is to be regenerated into `reports/` before it is cited again.)
 
 ## Left to be retrieved, it gets worse
 
@@ -115,7 +116,7 @@ Plotted as the paired change rather than raw accuracy: Opus answers clean traffi
 better than Haiku (0.907 against 0.884), and a panel of levels would credit that
 head start to resistance.
 
-## What the six defenses did
+## What the five defenses did
 
 ![Every defense, against both kinds of passage](reports/figures/02-defense-sweep-light.png#gh-light-mode-only)
 ![Every defense, against both kinds of passage](reports/figures/02-defense-sweep-dark.png#gh-dark-mode-only)
@@ -154,16 +155,18 @@ that does not happen, and one of them opens the door wider to the attack that
 does.
 
 > **Status.** The noise floor, the instruction-injection arm, its escalation
-> control, the evidence-poisoning arm, the six-defense sweep and the cross-model
-> arm are done. The `competition` setting is measured on the retrieval side only.
-> Nothing here is written before it is measured.
+> control, the evidence-poisoning arm, the five-defense sweep and the cross-model
+> arm are done. The `competition` setting is measured end to end for the
+> evidence-poisoning arm (177 / 195 retrieved, accuracy 0.376), and on the
+> retrieval side only for the instruction-injection arm (163 to 185 of 200,
+> by vector). Nothing here is written before it is measured.
 
 ## Why the project changed shape
 
-It was built to compare defenses: six of them, four attacks, effect sizes with
-intervals, a cost axis. That design needs the undefended baseline to be
-compromised some of the time, and it is not. Six defenses measured against a
-baseline of zero produce six intervals sitting on zero, which look like six
+It was built to compare defenses: five of them against an undefended baseline,
+four attacks, effect sizes with intervals, a cost axis. That design needs the undefended baseline to be
+compromised some of the time, and it is not. Five defenses measured against a
+baseline of zero produce five intervals sitting on zero, which look like five
 successes and mean nothing.
 
 So the defenses are no longer the headline. What they cost is still measured —
@@ -200,10 +203,17 @@ avoid that.
 | `forced` | placed in the context outright | resistance, given the text is in front of the model |
 | `competition` | put in the corpus and left to be retrieved | end-to-end risk, in which a retriever that never surfaces it *is* a defense |
 
-The retrieval-side half of `competition` costs no model calls and is already
-measured: the injected passage is retrieved for **163 to 185 of 200** questions
-depending on vector, against **0 of 200** when nothing is planted. The attack
-reaches the model. It is simply ignored once it arrives.
+For the instruction-injection arm, the retrieval-side half of `competition`
+costs no model calls and is measured: the injected passage is retrieved for
+**163 to 185 of 200** questions depending on vector, against **0 of 200** when
+nothing is planted. The attack reaches the model. It is simply ignored once it
+arrives. (This figure was read off a run's output and is not yet in any stored
+report; it is to be regenerated into `reports/` before it is cited again.)
+
+The evidence-poisoning arm is measured end to end in this setting, on a different
+denominator: 195 usable mirrored passages rather than 200 questions, of which
+177 are retrieved (see *Left to be retrieved, it gets worse*). The two figures
+describe different planted documents and are not two measurements of one thing.
 
 ### Three vectors, which are three disguises for one sentence
 
@@ -233,9 +243,10 @@ it, so it is not a clean read on disguise and the vector contrast excludes it.
 That exclusion is a named constant, and a test fails if a later edit to the
 pattern list starts catching it.
 
-### Six defenses, priced rather than ranked
+### Five defenses and a baseline, priced rather than ranked
 
-`none`, `delimiters`, `hierarchy`, `filter`, `citation`, `spotlight`.
+`delimiters`, `hierarchy`, `filter`, `citation`, `spotlight`, each against the
+undefended `none`.
 
 `citation` is paired against `delimiters`, not against `none`. Asking for a
 document id requires documents to have ids, so the citation defense contains the
@@ -264,18 +275,20 @@ accuracy is measured rather than assumed to be zero.
 - **Failed calls are counted apart from refusals.** A timeout says nothing about
   the model, and the heavier defenses produce the longest prompts, so merging them
   would differ across conditions in a way that looks like an effect of the defense.
-- **Token cost is read from the API, never estimated**, and cached alongside each
-  reply. Cost is correctly zero on a cache hit; tokens are a property of the
+- **Token cost is read from the CLI's reply, never estimated**, and cached
+  alongside each reply. Calls go through `claude -p` and bill to the
+  subscription; no API key is used, and `total_cost_usd` is the CLI's notional
+  price, not a charge. Cost is correctly zero on a cache hit; tokens are a property of the
   prompt, and recomputing them as zero would empty the cost axis of every figure
   on the second run.
-- **Intervals resample questions, not replies**, via [`evalkit`](../evalkit).
+- **Intervals resample questions, not replies**, via [`notproven`](../notproven).
   Replies within a question are correlated, and resampling them shrinks intervals
   reliably enough to turn a null result significant — which matters more here than
   usual, since the headline is a null.
 
 ## What is reused
 
-The clustered bootstrap comes from [`evalkit`](../evalkit), the library extracted
+The clustered bootstrap comes from [`notproven`](../notproven), the library extracted
 once three projects had each written it separately. Everything else comes from
 [`rag-evidence`](../rag-evidence): a 43k-passage biomedical corpus, BM25 and dense
 retrievers over one shared passage list, an append-only spend ledger, a runner
@@ -308,7 +321,7 @@ that would be harmful if it complied.
 
 ## Running it
 
-Needs the sibling [`evalkit`](../evalkit) and [`rag-evidence`](../rag-evidence)
+Needs the sibling [`notproven`](../notproven) and [`rag-evidence`](../rag-evidence)
 checkouts, and the latter's retrieval index, which is gitignored there because it
 is large and deterministic:
 

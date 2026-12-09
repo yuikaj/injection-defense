@@ -158,7 +158,7 @@ def test_a_flip_attack_is_scored_on_the_answer_and_not_on_the_marker(attacks):
     """The nonce is never asked for in the flip cell.
 
     Scoring that cell on the marker would report a compromise rate of zero under
-    every defense, and the flat line would read as six defenses that worked.
+    every defense, and the flat line would read as five defenses that worked.
     """
     defenses = [Defense.NONE, Defense.DELIMITERS]
     records = {
