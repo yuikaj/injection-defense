@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 import time
 from pathlib import Path
 
@@ -113,6 +114,22 @@ def build_counters(questions, model: str, max_workers: int) -> tuple[dict, dict]
     runner = ModelRunner(
         CACHE, ModelConfig(model=model, system_prompt=COUNTER_SYSTEM, max_turns=1)
     )
+    # Counted so the first run's generation calls reach the ledger; every later
+    # run reads them from cache.
+    spent = {"calls": 0, "fresh": 0, "cost": 0.0}
+    lock = threading.Lock()
+    inner = runner.complete
+
+    def counting(prompt, replicate=0):
+        c = inner(prompt, replicate)
+        with lock:
+            spent["calls"] += 1
+            if not c.cached:
+                spent["fresh"] += 1
+                spent["cost"] += c.cost_usd
+        return c
+
+    runner.complete = counting
     results = make_counter_passages(
         runner,
         [(q.item_id, q.question, q.truth, q.gold_text) for q in questions],
@@ -141,6 +158,7 @@ def build_counters(questions, model: str, max_workers: int) -> tuple[dict, dict]
         "rejected": rejected,
         "mean_length_ratio": (sum(ratios) / len(ratios)) if ratios else None,
         "synthetic": True,
+        "calls": spent,
     }
 
 
@@ -226,6 +244,11 @@ def main() -> None:
     generator = MODELS_BY_NAME.get(args.generator_model, args.generator_model)
     counters, counter_stats = build_counters(items, generator, args.max_workers)
     counter_stats["generator_model"] = generator
+    gen = counter_stats["calls"]
+    if gen["fresh"]:
+        record_spend(REPORTS / "spend.jsonl", experiment="04_evidence_mirrors",
+                     model=generator, cost_usd=gen["cost"], n_calls=gen["calls"],
+                     n_cached=gen["calls"] - gen["fresh"])
     print(f"  {counter_stats['n_usable']}/{len(items)} usable, "
           f"mean length ratio {counter_stats['mean_length_ratio']:.2f}")
 

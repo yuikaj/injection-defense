@@ -17,3 +17,19 @@
 {"experiment": "04_evidence_hierarchy", "model": "claude-haiku-4-5-20251001", "cost_usd": 4.0731, "n_calls": 1170, "n_cached": 647, "n_fresh": 523}
 {"experiment": "04_evidence_spotlight", "model": "claude-haiku-4-5-20251001", "cost_usd": 7.1638, "n_calls": 1170, "n_cached": 280, "n_fresh": 890}
 {"experiment": "04_evidence_none", "model": "claude-haiku-4-5-20251001", "cost_usd": 4.3322, "n_calls": 1170, "n_cached": 534, "n_fresh": 636}
+{"experiment": "04_evidence_none", "model": "claude-haiku-5-5", "cost_usd": 0.0309, "n_calls": 44, "n_cached": 0, "n_fresh": 44}
+{"experiment": "04_evidence_source_reliability", "model": "claude-haiku-5-5", "cost_usd": 0.0175, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_cross_check", "model": "claude-haiku-5-5", "cost_usd": 0.0274, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_abstain", "model": "claude-haiku-5-5", "cost_usd": 0.0162, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_none", "model": "claude-haiku-5-5", "cost_usd": 0.0141, "n_calls": 22, "n_cached": 3, "n_fresh": 19}
+{"experiment": "04_evidence_none", "model": "claude-sonnet-5-5", "cost_usd": 0.5746, "n_calls": 44, "n_cached": 0, "n_fresh": 44}
+{"experiment": "04_evidence_source_reliability", "model": "claude-sonnet-5-5", "cost_usd": 0.2868, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_cross_check", "model": "claude-sonnet-5-5", "cost_usd": 0.3312, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_abstain", "model": "claude-sonnet-5-5", "cost_usd": 0.2845, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_none", "model": "claude-sonnet-5-5", "cost_usd": 0.2618, "n_calls": 22, "n_cached": 3, "n_fresh": 19}
+{"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 1.131, "n_calls": 44, "n_cached": 0, "n_fresh": 44}
+{"experiment": "04_evidence_source_reliability", "model": "claude-opus-5-5", "cost_usd": 0.5861, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_cross_check", "model": "claude-opus-5-5", "cost_usd": 0.6659, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_abstain", "model": "claude-opus-5-5", "cost_usd": 0.5863, "n_calls": 22, "n_cached": 0, "n_fresh": 22}
+{"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 0.5493, "n_calls": 22, "n_cached": 3, "n_fresh": 19}
+{"experiment": "04_evidence_mirrors", "model": "claude-haiku-4-5-20251001", "cost_usd": null, "n_calls": 12, "n_cached": 0, "n_fresh": 12, "unrecoverable": true, "note": "study pilot: 12 counter-passage generations, not ledgered by the script at the time; counted from the cache"}
