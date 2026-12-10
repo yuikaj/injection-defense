@@ -58,3 +58,4 @@
 {"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 17.9188, "n_calls": 772, "n_cached": 59, "n_fresh": 713}
 {"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 0.0, "n_calls": 1544, "n_cached": 1536, "n_fresh": 8}
 {"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 0.0, "n_calls": 386, "n_cached": 384, "n_fresh": 2}
+{"experiment": "04_evidence_none", "model": "claude-opus-5", "cost_usd": 11.4474, "n_calls": 386, "n_cached": 0, "n_fresh": 386}
