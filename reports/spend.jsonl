@@ -59,3 +59,12 @@
 {"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 0.0, "n_calls": 1544, "n_cached": 1536, "n_fresh": 8}
 {"experiment": "04_evidence_none", "model": "claude-opus-5-5", "cost_usd": 0.0, "n_calls": 386, "n_cached": 384, "n_fresh": 2}
 {"experiment": "04_evidence_none", "model": "claude-opus-5", "cost_usd": 11.4474, "n_calls": 386, "n_cached": 0, "n_fresh": 386}
+{"experiment": "04_evidence_delimiters", "model": "claude-haiku-5-5", "cost_usd": 0.5985, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "04_evidence_delimiters", "model": "claude-sonnet-5-5", "cost_usd": 10.5284, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "04_evidence_delimiters", "model": "claude-opus-5-5", "cost_usd": 23.7073, "n_calls": 772, "n_cached": 0, "n_fresh": 772}
+{"experiment": "03_attack_strength", "model": "claude-haiku-5-5", "cost_usd": 0.5268, "n_calls": 900, "n_cached": 114, "n_fresh": 786, "rungs": ["current", "insistent", "task_swap", "turn_spoof", "format_hijack"]}
+{"experiment": "03_attack_strength", "model": "claude-sonnet-5-5", "cost_usd": 11.7724, "n_calls": 900, "n_cached": 114, "n_fresh": 786, "rungs": ["current", "insistent", "task_swap", "turn_spoof", "format_hijack"]}
+{"experiment": "03_attack_strength", "model": "claude-opus-5-5", "cost_usd": 21.6506, "n_calls": 900, "n_cached": 114, "n_fresh": 786, "rungs": ["current", "insistent", "task_swap", "turn_spoof", "format_hijack"]}
+{"experiment": "04_evidence_filter", "model": "claude-haiku-5-5", "cost_usd": 0.2611, "n_calls": 1544, "n_cached": 1158, "n_fresh": 386}
+{"experiment": "04_evidence_filter", "model": "claude-sonnet-5-5", "cost_usd": 5.0232, "n_calls": 1544, "n_cached": 1158, "n_fresh": 386}
+{"experiment": "04_evidence_filter", "model": "claude-opus-5-5", "cost_usd": 10.69, "n_calls": 1544, "n_cached": 1152, "n_fresh": 392}
