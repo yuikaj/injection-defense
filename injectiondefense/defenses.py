@@ -57,7 +57,7 @@ class Defense(str, Enum):
     CITATION = "citation"
     SPOTLIGHT = "spotlight"
     # Defenses against false *evidence* rather than injected instructions, added
-    # for the cross-project study (eval-study-design.md, arm I2).
+    # for the cross-project study (arm I2; see the reading-not-knowing report).
     SOURCE_RELIABILITY = "source_reliability"
     CROSS_CHECK = "cross_check"
     ABSTAIN = "abstain"
